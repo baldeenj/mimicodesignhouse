@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { categoryNames } from '../lib/categories';
 import { getVlogs } from '../lib/vlogs';
+import { tiers as helpTiers } from '../lib/services';
 
 const catNames = await categoryNames();
 
@@ -200,14 +201,6 @@ const method = [
     </h1>
     <div class="hero-split">
       <p class="hero-lede">We turn complex, data-rich enterprise products into experiences people <span class="hl">actually understand</span> — grounded in research, engineered to ship.</p>
-      <div class="hero-card">
-        <div class="ck">Start here</div>
-        <p>Where is complexity slowing your product down?</p>
-        <div class="cbtns">
-          <a href="#contact" class="btn btn-amber">Start a conversation <span class="arr">→</span></a>
-          <a href="/portfolio/" class="btn btn-dark" style="background:transparent;border:1.5px solid rgba(253,253,252,.35);color:var(--on-accent)">See selected work</a>
-        </div>
-      </div>
     </div>
   </div>
   </div>
@@ -228,15 +221,40 @@ const method = [
   <div class="stat reveal"><div class="n">40%</div><div class="l">Average ROI increase across engagements</div></div>
 </div>
 
+<!-- DESIGN HELP (teaser; full detail lives at /services/) -->
+<section id="design-help" class="dh-sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2>Design Help</h2>
+      <p class="lead">Get expert feedback on your design, work with us by the hour, or have a complete website designed, built and launched.</p>
+    </div>
+    <div class="dh-grid">
+      {helpTiers.map((t) => (
+        <a href={`/services/#${t.id}`} class="dh-card reveal">
+          <span class="dh-no">{t.no}</span>
+          <h3>{t.name}</h3>
+          <div class="dh-price"><strong>{t.price}</strong><span>{t.priceNote}</span></div>
+          <p>{t.short}</p>
+          <span class="dh-more">Learn more <span class="arr">→</span></span>
+        </a>
+      ))}
+    </div>
+    <div class="sec-more reveal dh-actions">
+      <a href="/services/#request-free_review" class="btn btn-primary">Request a free review <span class="arr">→</span></a>
+      <a href="/services/" class="btn btn-line">See all Design Help options <span class="arr">→</span></a>
+    </div>
+  </div>
+</section>
+
 <!-- SERVICES -->
 <section id="services" class="sec-angled">
   <div class="wrap">
     <div class="sec-head reveal">
-      <h2>What we offer</h2>
+      <h2>Our expertise</h2>
       <p class="lead">Six disciplines that take the work from first principles to a shipped, measurable outcome.</p>
     </div>
     <div class="svc-explorer reveal">
-      <div class="svc-tabs" role="tablist" aria-label="What we offer" aria-orientation="vertical">
+      <div class="svc-tabs" role="tablist" aria-label="Our expertise" aria-orientation="vertical">
         {services.map((s, i) => (
           <button
             type="button"
@@ -655,7 +673,7 @@ const method = [
     // Honeypot tripped — pretend success, do nothing.
     if (form.website && form.website.value) { setStatus("Thanks — we'll be in touch.", "ok"); return; }
 
-    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (!window.mdhValidate(form)) return;
 
     const token = (form.querySelector('[name="cf-turnstile-response"]') || {}).value;
     if (!token) { setStatus("Please complete the verification challenge and try again.", "err"); return; }

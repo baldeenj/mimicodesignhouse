@@ -1,0 +1,450 @@
+---
+import versions from '../../worker/terms-versions.json';
+import { HOURLY_RATE, DISCOUNT_TIERS, MIN_HOURS, MAX_HOURS } from '../../worker/pricing.js';
+
+// Discount ranges, built from the shared pricing rules (lowest first).
+const asc = [...DISCOUNT_TIERS].reverse();
+const ranges = [
+  ...asc.map((t, i) => ({ min: t.min, max: asc[i + 1] ? asc[i + 1].min - 1 : null, pct: t.pct })),
+].map((r) => ({
+  ...r,
+  label: r.max === null ? `${r.min}+ hours` : r.min === r.max ? `${r.min} hour` : `${r.min} to ${r.max} hours`,
+  rate: (HOURLY_RATE * (100 - r.pct)) / 100,
+}));
+const fmt = (n: number) => `$${n.toLocaleString('en-CA')}`;
+
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '0x4AAAAAAD3e3iIEJsJzxKQq';
+
+// What each tier asks for and which documents it requires. The Worker
+// (worker/intake.js) enforces the same document list server-side.
+const tiers = {
+  free_review: {
+    title: 'Free Design Review',
+    label: 'Free design review',
+    blurb: 'One per person. Written feedback or a recorded walkthrough.',
+    terms: ['free-review-terms', 'privacy-policy'],
+    linksLabel: 'Link to your design',
+    linksHelp: 'Figma, a live URL, Loom, a shared folder, etc. Make sure we can view it.',
+    linksRequired: true,
+    descLabel: 'What would you like feedback on?',
+  },
+  hours: {
+    title: 'Design Consulting Hours',
+    label: 'Consulting hours',
+    blurb: 'Prepaid hours to develop an existing design further.',
+    terms: ['consulting-hours-terms', 'privacy-policy'],
+    linksLabel: 'Link to your design',
+    linksHelp: 'Optional. Figma, a live URL, screenshots in a shared folder, etc.',
+    linksRequired: false,
+    descLabel: 'What do you want to achieve?',
+  },
+  build: {
+    title: 'Design, Build & Launch',
+    label: 'Design, build & launch',
+    blurb: 'A complete website, designed, built and deployed. Custom quote.',
+    terms: ['privacy-policy'],
+    linksLabel: 'Links to inspiration or an existing site',
+    linksHelp: 'Optional.',
+    linksRequired: false,
+    descLabel: 'Tell us about the website you need',
+  },
+};
+const docMeta = Object.fromEntries(
+  Object.entries(versions as Record<string, { version: string; title: string }>).map(([k, v]) => [k, { version: v.version, title: v.title }]),
+);
+const clientConfig = JSON.stringify({ tiers, docs: docMeta, siteKey: turnstileSiteKey, pricing: { rate: HOURLY_RATE, tiers: DISCOUNT_TIERS, min: MIN_HOURS, max: MAX_HOURS } });
+
+const assetTypes = [
+  ['ai_generated', 'AI-generated interface'],
+  ['design_file', 'Design file (Figma, Sketch, etc.)'],
+  ['live_site', 'Live website or app'],
+  ['concept', 'Idea or rough sketch'],
+  ['other', 'Something else'],
+];
+---
+
+<dialog id="reqDialog" class="req-dialog" aria-labelledby="reqTitle">
+  <div class="req-dialog-hd">
+    <div>
+      <span class="label">Request</span>
+      <h2 id="reqTitle">Request</h2>
+      <p class="req-dialog-lead">Tell us about your design or project and how we can help. We will reply within a couple of business days.</p>
+    </div>
+    <button type="button" class="req-close" aria-label="Close" data-req-close>×</button>
+  </div>
+  <div class="req-dialog-body">
+  <form id="requestForm" class="req-form" novalidate>
+    <input type="hidden" name="tier" value="" />
+    <div class="req-rest">
+      <div class="cf-grid">
+        <label class="cf-field">
+          <span class="cf-lab">Name</span>
+          <input type="text" name="name" required autocomplete="name" maxlength="120" />
+        </label>
+        <label class="cf-field">
+          <span class="cf-lab">Email</span>
+          <input type="email" name="email" required autocomplete="email" maxlength="200" />
+        </label>
+      </div>
+      <label class="cf-field">
+        <span class="cf-lab">Company <em>optional</em></span>
+        <input type="text" name="company" autocomplete="organization" maxlength="160" />
+      </label>
+
+      <!-- Tier-specific questions -->
+      <div class="req-group" data-group="free_review hours" hidden>
+        <label class="cf-field">
+          <span class="cf-lab">What do you have so far?</span>
+          <select name="asset_type">
+            <option value="">Choose one</option>
+            {assetTypes.map(([v, l]) => <option value={v}>{l}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <div class="req-group" data-group="hours" hidden>
+        <fieldset class="pick">
+          <legend class="cf-lab">How many hours?</legend>
+          <div class="pills">
+            {ranges.map((r) => (
+              <label class="pill">
+                <input type="radio" name="hours_range" value={String(r.min)} data-min={r.min} data-max={r.max === null ? '' : r.max} />
+                <span>{r.label}{r.pct ? <em class="pill-save">{r.pct}% off</em> : null}</span>
+              </label>
+            ))}
+          </div>
+          <label class="cf-field pick-hours">
+            <span class="cf-lab">Number of hours</span>
+            <input type="number" name="hours" required min={MIN_HOURS} max={MAX_HOURS} step="1" inputmode="numeric" placeholder="e.g. 8" />
+          </label>
+          <div class="pick-total" id="pickTotal" aria-live="polite" hidden></div>
+        </fieldset>
+        <label class="cf-field">
+          <span class="cf-lab">When would you like to start?</span>
+          <select name="start_when">
+            <option value="asap">As soon as possible</option>
+            <option value="this_month">Within a month</option>
+            <option value="exploring">Just exploring</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="req-group" data-group="build" hidden>
+        <fieldset class="qpills">
+          <legend class="cf-lab">Project type <em>optional</em></legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="project_type" value="new_site" /><span>New website</span></label>
+            <label class="pill"><input type="radio" name="project_type" value="redesign" /><span>Redesign</span></label>
+            <label class="pill"><input type="radio" name="project_type" value="web_app" /><span>Web app or portal</span></label>
+            <label class="pill"><input type="radio" name="project_type" value="other" /><span>Something else</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="qpills">
+          <legend class="cf-lab">Budget (CAD) <em>optional</em></legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="budget" value="under_3k" /><span>Under $3,000</span></label>
+            <label class="pill"><input type="radio" name="budget" value="3k_6k" /><span>$3,000 – $6,000</span></label>
+            <label class="pill"><input type="radio" name="budget" value="6k_12k" /><span>$6,000 – $12,000</span></label>
+            <label class="pill"><input type="radio" name="budget" value="12k_plus" /><span>$12,000+</span></label>
+            <label class="pill"><input type="radio" name="budget" value="unsure" /><span>Not sure yet</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="qpills">
+          <legend class="cf-lab">Timeline <em>optional</em></legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="timeline" value="asap" /><span>As soon as possible</span></label>
+            <label class="pill"><input type="radio" name="timeline" value="1_2_months" /><span>1 – 2 months</span></label>
+            <label class="pill"><input type="radio" name="timeline" value="3_plus_months" /><span>3+ months</span></label>
+            <label class="pill"><input type="radio" name="timeline" value="flexible" /><span>Flexible</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="qpills">
+          <legend class="cf-lab">Is your content ready? <em>optional</em></legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="content_ready" value="yes" /><span>Yes, ready to go</span></label>
+            <label class="pill"><input type="radio" name="content_ready" value="partial" /><span>Partly</span></label>
+            <label class="pill"><input type="radio" name="content_ready" value="no" /><span>No, I'll need help</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="qpills">
+          <legend class="cf-lab">Domain and hosting <em>optional</em></legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="domain_hosting" value="have" /><span>I have both</span></label>
+            <label class="pill"><input type="radio" name="domain_hosting" value="need_help" /><span>I need help setting up</span></label>
+            <label class="pill"><input type="radio" name="domain_hosting" value="unsure" /><span>Not sure yet</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <label class="cf-field">
+        <span class="cf-lab" id="descLabel">Tell us about your design or project</span>
+        <textarea name="description" rows="5" required maxlength="4000"></textarea>
+      </label>
+      <label class="cf-field">
+        <span class="cf-lab"><span id="linksLabel">Links</span> <em id="linksReq">optional</em></span>
+        <textarea name="links" rows="2" maxlength="2000" placeholder="https://"></textarea>
+        <span class="cf-help" id="linksHelp"></span>
+      </label>
+
+      <!-- Honeypot: hidden from humans, catches naive bots -->
+      <input type="text" name="website" class="cf-hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+      <div class="req-checks">
+        <label class="cf-check req-case">
+          <input type="checkbox" name="case_study_ok" />
+          <span id="caseText">Optional: you may use an anonymized before/after of my review in your portfolio or articles.</span>
+        </label>
+        <label class="cf-check req-news">
+          <input type="checkbox" name="subscribe" />
+          <span>Optional: subscribe me to the newsletter for news and new videos when Mimico Design House posts them. Unsubscribe any time.</span>
+        </label>
+        <label class="cf-check">
+          <input type="checkbox" name="terms_ack" required />
+          <span id="termsText"></span>
+        </label>
+      </div>
+      <input type="hidden" name="terms_shown" value="{}" />
+
+      <div class="cf-turnstile" id="reqTurnstile"></div>
+
+      <div class="cf-actions">
+        <button type="submit" class="btn btn-primary">Send request <span class="arr">→</span></button>
+      </div>
+      <p class="cf-status" role="status" aria-live="polite" hidden></p>
+    </div>
+  </form>
+
+    <div class="req-done" id="reqDone" hidden tabindex="-1">
+      <span class="label" id="reqLabel">Request received</span>
+      <h2 id="reqHeading">Thank you.</h2>
+      <p>Your reference is <strong id="reqRef"></strong>. A confirmation is on its way to your inbox.</p>
+      <p id="reqNext"></p>
+      <button type="button" class="btn btn-line" data-req-close>Close <span class="arr">→</span></button>
+    </div>
+  </div>
+</dialog>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<script is:inline type="application/json" id="reqConfig" set:html={clientConfig}></script>
+<script is:inline>
+(function () {
+  "use strict";
+  var cfg = JSON.parse(document.getElementById("reqConfig").textContent);
+  var dialog = document.getElementById("reqDialog");
+  var form = document.getElementById("requestForm");
+  var statusEl = form.querySelector(".cf-status");
+  var btn = form.querySelector("button[type=submit]");
+  var groups = Array.prototype.slice.call(form.querySelectorAll(".req-group"));
+  var caseBox = form.querySelector(".req-case");
+  var done = document.getElementById("reqDone");
+  var tsId = null;
+  var pricing = cfg.pricing;
+  var totalEl = document.getElementById("pickTotal");
+  function money(n) { return "$" + n.toLocaleString("en-CA", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function pctFor(h) { for (var i = 0; i < pricing.tiers.length; i++) { if (h >= pricing.tiers[i].min) return pricing.tiers[i].pct; } return 0; }
+  function nextFor(h) { var n = null; for (var i = 0; i < pricing.tiers.length; i++) { if (pricing.tiers[i].min > h) n = pricing.tiers[i]; } return n; }
+  var hoursInput = form.querySelector('[name="hours"]');
+  var rangeRadios = Array.prototype.slice.call(form.querySelectorAll('input[name="hours_range"]'));
+  function selectedHours() {
+    var n = parseInt(hoursInput.value, 10);
+    return n >= pricing.min && n <= pricing.max ? n : 0;
+  }
+  function inRange(r, h) {
+    var min = parseInt(r.getAttribute("data-min"), 10), max = r.getAttribute("data-max");
+    return h >= min && (max === "" || h <= parseInt(max, 10));
+  }
+  // Highlight the range box that matches the typed number of hours.
+  function syncRange() {
+    var h = parseInt(hoursInput.value, 10);
+    rangeRadios.forEach(function (r) { r.checked = h > 0 && inRange(r, h); });
+    renderTotal();
+  }
+  function renderTotal() {
+    var onHours = form.tier.value === "hours";
+    var h = onHours ? selectedHours() : 0;
+    if (!h) { totalEl.hidden = true; totalEl.innerHTML = ""; return; }
+    var pct = pctFor(h), full = h * pricing.rate, total = full * (100 - pct) / 100;
+    var html = "<strong>" + h + (h === 1 ? " hour" : " hours") + "</strong>: ";
+    if (pct) {
+      html += '<span class="pick-badge">' + pct + "% discount applied</span> " + money(total) + ' CAD <s>' + money(full) + "</s> <span class='pick-rate'>(" + money(pricing.rate * (100 - pct) / 100) + "/hour)</span>";
+    } else {
+      html += money(total) + " CAD <span class='pick-rate'>(" + money(pricing.rate) + "/hour)</span>";
+    }
+    var nx = nextFor(h);
+    if (nx) {
+      var more = nx.min - h;
+      html += '<button type="button" class="pick-next" data-hours="' + nx.min + '">Add ' + more + " more hour" + (more === 1 ? "" : "s") + " to get " + nx.pct + '% off <span aria-hidden="true">&rarr;</span></button>';
+    }
+    html += '<span class="pick-tax">Plus applicable taxes (HST/GST), calculated at checkout from your billing address. Paid securely by card on the next step.</span>';
+    totalEl.innerHTML = html;
+    totalEl.hidden = false;
+  }
+  hoursInput.addEventListener("input", syncRange);
+  totalEl.addEventListener("click", function (e) {
+    var b = e.target.closest(".pick-next");
+    if (!b) return;
+    hoursInput.value = b.getAttribute("data-hours");
+    syncRange();
+  });
+  rangeRadios.forEach(function (r) {
+    r.addEventListener("change", function () {
+      var h = parseInt(hoursInput.value, 10);
+      if (!(h > 0 && inRange(r, h))) hoursInput.value = r.getAttribute("data-min");
+      syncRange();
+      hoursInput.focus();
+    });
+  });
+
+  function setStatus(msg, kind) {
+    statusEl.textContent = msg;
+    statusEl.hidden = !msg;
+    statusEl.className = "cf-status" + (kind ? " is-" + kind : "");
+  }
+
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+  function applyTier(id) {
+    var t = cfg.tiers[id];
+    form.tier.value = id;
+    document.getElementById("reqTitle").textContent = t.title;
+    groups.forEach(function (g) {
+      var on = g.getAttribute("data-group").split(" ").indexOf(id) !== -1;
+      g.hidden = !on;
+      Array.prototype.forEach.call(g.querySelectorAll("select,input,textarea"), function (el) { el.disabled = !on; });
+    });
+    document.getElementById("caseText").textContent = id === "free_review"
+      ? "Optional: you may use an anonymized before/after of my review in your portfolio or articles."
+      : "Optional: you may share an anonymized version of my project in your portfolio or articles.";
+
+    document.getElementById("descLabel").textContent = t.descLabel;
+    document.getElementById("linksLabel").textContent = t.linksLabel;
+    document.getElementById("linksReq").textContent = t.linksRequired ? "required" : "optional";
+    document.getElementById("linksHelp").textContent = t.linksHelp;
+    form.links.required = !!t.linksRequired;
+
+    // Terms checkbox text + the versions shown (verified server-side).
+    var shown = {};
+    var parts = t.terms.map(function (d) {
+      shown[d] = cfg.docs[d].version;
+      var title = d === "privacy-policy" ? "Privacy Policy" : cfg.docs[d].title;
+      return '<a href="/legal/' + d + '/" target="_blank" rel="noopener">' + esc(title) + "</a>";
+    });
+    var verb = t.terms.length > 1 ? "I agree to the " + parts[0] + " and have read the " + parts[1] + "." : "I have read the " + parts[0] + ".";
+    document.getElementById("termsText").innerHTML = verb;
+    form.terms_shown.value = JSON.stringify(shown);
+    syncRange();
+    btn.firstChild.nodeValue = id === "hours" ? "Continue to payment " : "Send request ";
+  }
+
+  function renderTurnstile() {
+    if (tsId !== null) { window.turnstile.reset(tsId); return; }
+    if (!window.turnstile) { setTimeout(renderTurnstile, 200); return; }
+    tsId = window.turnstile.render("#reqTurnstile", { sitekey: cfg.siteKey, action: "services-request", theme: "light" });
+  }
+
+  function openFor(id) {
+    if (!cfg.tiers[id]) return;
+    var changed = form.tier.value !== id;
+    if (changed || !done.hidden) {
+      form.reset();
+      setStatus("", "");
+      form.hidden = false;
+      done.hidden = true;
+      document.getElementById("reqHeading").textContent = "Thank you.";
+      document.getElementById("reqLabel").textContent = "Request received";
+      applyTier(id);
+    }
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector(".req-dialog-body").scrollTop = 0;
+    renderTurnstile();
+  }
+
+  function closeDialog() {
+    if (dialog.open) dialog.close();
+  }
+
+  dialog.addEventListener("close", function () {
+    if (/^#request-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  });
+  dialog.addEventListener("click", function (e) { if (e.target === dialog) closeDialog(); });
+  Array.prototype.forEach.call(dialog.querySelectorAll("[data-req-close]"), function (b) {
+    b.addEventListener("click", closeDialog);
+  });
+
+  // Package buttons are links to #request-<tier>; the hash opens the modal.
+  function route() {
+    var m = /^#request-(free_review|hours|build)$/.exec(location.hash);
+    if (m) openFor(m[1]); else closeDialog();
+  }
+  window.addEventListener("hashchange", route);
+
+  // Coming back from Stripe Checkout: /services/?payment=success|cancelled&ref=...
+  function showPaymentReturn() {
+    var q = new URLSearchParams(location.search);
+    var state = q.get("payment");
+    var ref = (q.get("ref") || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 20);
+    if (state !== "success" && state !== "cancelled") return false;
+    form.hidden = true;
+    done.hidden = false;
+    document.getElementById("reqRef").textContent = ref || "";
+    if (state === "success") {
+      document.getElementById("reqTitle").textContent = "Payment received";
+      document.getElementById("reqLabel").textContent = "Payment received";
+      document.getElementById("reqHeading").textContent = "Thank you.";
+      document.getElementById("reqNext").textContent = "Your payment went through and a receipt is on its way to your inbox. We'll be in touch within a couple of business days to schedule your first session. Your hours are valid for 90 days.";
+    } else {
+      document.getElementById("reqTitle").textContent = "Payment not completed";
+      document.getElementById("reqLabel").textContent = "Payment not completed";
+      document.getElementById("reqHeading").textContent = "Nothing was charged.";
+      document.getElementById("reqNext").textContent = "Your request is saved, but the payment wasn't completed. You can submit the form again to restart payment, or just reply to our email and we'll send you a payment link.";
+    }
+    history.replaceState(null, "", location.pathname + location.hash);
+    if (!dialog.open) dialog.showModal();
+    return true;
+  }
+
+  if (!showPaymentReturn()) route();
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (form.website && form.website.value) { setStatus("Thanks, we'll be in touch.", "ok"); return; }
+    if (!window.mdhValidate(form)) return;
+    var token = (form.querySelector('[name="cf-turnstile-response"]') || {}).value;
+    if (!token) { setStatus("Please complete the verification challenge and try again.", "err"); return; }
+
+    btn.disabled = true;
+    setStatus("Sending…", "");
+    try {
+      var res = await fetch("/api/request", { method: "POST", body: new FormData(form) });
+      var data = await res.json().catch(function () { return {}; });
+      if (res.ok && data.ok && data.checkout_url) {
+        setStatus("Redirecting to secure payment…", "ok");
+        window.location.href = data.checkout_url;
+        return;
+      }
+      if (res.ok && data.ok) {
+        document.getElementById("reqRef").textContent = data.ref;
+        if (data.payment_error) {
+          document.getElementById("reqHeading").textContent = "Request received";
+          document.getElementById("reqNext").textContent = "We couldn't start the online payment just now, and nothing was charged. We'll email you a payment link within a couple of business days.";
+        } else {
+        document.getElementById("reqNext").textContent = form.tier.value === "free_review"
+          ? "We'll read your request and email you to accept it. Your 5-business-day turnaround starts from that acceptance email."
+          : "We'll reply within a couple of business days to talk through next steps.";
+        }
+        form.hidden = true;
+        done.hidden = false;
+        dialog.querySelector(".req-dialog-body").scrollTop = 0;
+        done.focus();
+      } else {
+        if (window.turnstile && tsId !== null) window.turnstile.reset(tsId);
+        setStatus(data.error || "Something went wrong. Please email hello@mimicodesignhouse.com.", "err");
+      }
+    } catch (err) {
+      setStatus("Network error. Please email hello@mimicodesignhouse.com.", "err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+})();
+</script>

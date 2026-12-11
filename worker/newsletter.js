@@ -82,7 +82,7 @@ async function fetchVideos(channelId) {
   }
 }
 
-function contentEmail(item, siteUrl) {
+function contentEmail(item, siteUrl, mailingAddress = "") {
   const logo = `${siteUrl}/assets/img/mdh-logo.png`;
   const cta = item.kind === "video" ? "Watch the video →" : "Read the article →";
   const kicker = esc((item.label || "New").toUpperCase());
@@ -110,6 +110,7 @@ function contentEmail(item, siteUrl) {
           <tr><td style="padding:30px 40px 34px;">
             <p style="margin:22px 0 0;border-top:1px solid #ECEAE4;padding-top:20px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#8A8D93;">
               Mimico Design House Inc. · Serving clients globally<br/>
+              ${mailingAddress ? `${esc(mailingAddress)}<br/>` : ""}
               You're receiving this because you subscribed at mimicodesignhouse.com.
               <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#8A8D93;text-decoration:underline;">Unsubscribe</a>.
             </p>
@@ -133,7 +134,7 @@ async function sendBroadcast(env, item, siteUrl, from) {
       from,
       subject,
       name: `${subject}`.slice(0, 190),
-      html: contentEmail(item, siteUrl),
+      html: contentEmail(item, siteUrl, env.MAILING_ADDRESS || ""),
     }),
   });
   if (!cr.ok) {

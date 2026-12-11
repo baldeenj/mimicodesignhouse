@@ -7,7 +7,11 @@
     "build": "tinacms build && astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "deploy": "set -a && . ./.env.tina && set +a && { npm run build; s=$?; git checkout -- tina/__generated__; [ $s -eq 0 ]; } && npx wrangler deploy"
+    "deploy": "npm run check:legal && set -a && . ./.env.tina && set +a && { npm run build; s=$?; git checkout -- tina/__generated__; [ $s -eq 0 ]; } && npx wrangler deploy",
+    "build:staging": "PUBLIC_SITE_ENV=staging PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA astro build",
+    "check:legal": "node scripts/check-legal.mjs",
+    "deploy:staging": "npm run build:staging && npx wrangler d1 migrations apply DB --env staging --remote && npx wrangler deploy --env staging",
+    "dev:staging": "npm run build:staging && npx wrangler d1 migrations apply DB --env staging --local && npx wrangler dev --env staging"
   },
   "dependencies": {
     "astro": "^4.16.0",

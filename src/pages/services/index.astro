@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import RequestModal from '../../components/RequestModal.astro';
+import { tiers, hourPacks, steps, faqs, compare, HOURLY_RATE, DISCOUNT_TIERS } from '../../lib/services';
+const fmt = (n: number) => `$${n.toLocaleString('en-CA', { maximumFractionDigits: 2 })}`;
+const bigPacks = [...DISCOUNT_TIERS].reverse().map((t, i, arr) => {
+  const next = arr[i + 1];
+  return {
+    save: t.pct,
+    label: next ? `${t.min} to ${next.min - 1} hours` : `${t.min}+ hours`,
+    from: t.min * HOURLY_RATE * (100 - t.pct) / 100,
+    rate: HOURLY_RATE * (100 - t.pct) / 100,
+  };
+});
+const saves = bigPacks.map((p) => p.save);
+---
+
+<BaseLayout
+  title="Design Help: Reviews, Consulting & Builds — Mimico Design House"
+  description="Get expert feedback on your design for free, book hourly design consulting, or have a complete website designed, built and launched."
+>
+  <div class="wrap">
+    <div class="page-hd">
+      <h1>Design Help</h1>
+      <p class="lead lead-lg">Expert UX feedback on your design, hands-on help to develop it, or a complete website built and launched.</p>
+    </div>
+  </div>
+
+  <section class="tiers-sec">
+    <div class="wrap">
+
+      <div class="cmp-scroll">
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th scope="col" class="cmp-corner">
+                <span class="sr-only">Feature</span>
+                <span class="cmp-notes">Prices in CAD, before applicable taxes.<br />Hours expire 90 days after purchase.</span>
+              </th>
+              {tiers.map((t) => (
+                <th scope="col" id={t.id} class="cmp-head">
+                  <span class="tier-no">{t.no}</span>
+                  <span class="cmp-name">{t.name}</span>
+                  <span class="cmp-price">{t.price}</span>
+                  <span class="cmp-pnote">{t.priceNote}</span>
+                  <span class="cmp-sum">{t.short}</span>
+                </th>
+              ))}
+            </tr>
+            <tr class="cmp-cta">
+              <td class="cmp-cta-corner"></td>
+              {tiers.map((t) => (
+                <td class="cmp-cta-cell">
+                  <a class="btn btn-primary" href={`#request-${t.id}`}>{t.cta} <span class="arr">→</span></a>
+                </td>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {compare.map((r, i) => {
+              const lvl = r.t.indexOf(true);
+              const prev = i > 0 ? compare[i - 1].t.indexOf(true) : -1;
+              return (
+                <>
+                  {lvl !== prev && (
+                    <tr class="cmp-group">
+                      <th scope="colgroup" colspan="4">
+                        {lvl === 0 ? 'In every package' : `Adds in ${tiers[lvl].name}`}
+                      </th>
+                    </tr>
+                  )}
+                  <tr>
+                    <th scope="row">{r.f}</th>
+                    {r.t.map((on) => (
+                      <td class={on ? 'on' : 'off'}>
+                        {on ? <span class="chk" aria-hidden="true">✓</span> : <span aria-hidden="true">–</span>}
+                        <span class="sr-only">{on ? 'Included' : 'Not included'}</span>
+                      </td>
+                    ))}
+                  </tr>
+                </>
+              );
+            })}
+            <tr class="cmp-fit">
+              <th scope="row">Good fit if</th>
+              {tiers.map((t) => <td>{t.fit}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pk-stack">
+        {tiers.map((t, ti) => (
+          <article class="pk-card" data-tier={t.id}>
+            <span class="tier-no">{t.no}</span>
+            <h2 class="pk-name">{t.name}</h2>
+            <div class="pk-price">{t.price}</div>
+            <div class="pk-pnote">{t.priceNote}</div>
+            <p class="pk-sum">{t.short}</p>
+            <ul class="pk-list">
+              {compare.map((r) => (
+                <li class={r.t[ti] ? 'on' : 'off'}>
+                  <span class="pk-mark" aria-hidden="true">{r.t[ti] ? '✓' : '–'}</span>
+                  <span>{r.f}<span class="sr-only">{r.t[ti] ? ' (included)' : ' (not included)'}</span></span>
+                </li>
+              ))}
+            </ul>
+            <p class="pk-fit"><strong>Good fit if:</strong> {t.fit}</p>
+            <a class="btn btn-primary" href={`#request-${t.id}`}>{t.cta} <span class="arr">→</span></a>
+          </article>
+        ))}
+      </div>
+
+      <p class="tier-foot"><span class="foot-notes">Prices in CAD, before applicable taxes. Hours expire 90 days after purchase. </span>Not sure which package fits? <a href="/#contact">Get in touch</a> and we will recommend one.</p>
+
+      <aside class="pack-banner" aria-label="Prepaid consulting hour packs">
+        <div class="pb-copy">
+          <span class="pb-eyebrow">Prepaid consulting hours</span>
+          <h2 class="pb-h">Buy more hours, save up to {Math.max(...saves)}%.</h2>
+          <p class="pb-sub">Design Consulting Hours are {fmt(HOURLY_RATE)} an hour. Book 5 or more hours and the discount applies automatically, for any number of hours: 10% off from 5, 15% off from 10, 20% off from 20.</p>
+          <a class="btn pb-btn" href="#request-hours">Book hours <span class="arr">→</span></a>
+        </div>
+        <ul class="pb-packs">
+          {bigPacks.map((p) => (
+            <li class="pb-pack">
+              <span class="pb-save">Save {p.save}%</span>
+              <span class="pb-hours">{p.label}</span>
+              <span class="pb-price">From {fmt(p.from)}</span>
+              <span class="pb-rate">${Number.isInteger(p.rate) ? p.rate : p.rate.toFixed(2)} / hour</span>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <section class="faq-sec">
+    <div class="wrap faq-wrap">
+      <span class="label">Questions</span>
+      <div class="faq-list">
+        <details open>
+          <summary>How does it work?</summary>
+          <ol class="faq-steps">
+            {steps.map((st, i) => (
+              <li>
+                <span class="faq-step-no">{String(i + 1).padStart(2, '0')}</span>
+                <div><strong>{st.t}</strong><p>{st.d}</p></div>
+              </li>
+            ))}
+          </ol>
+        </details>
+        {faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta sec-angled">
+    <img class="cta-mark" src="/assets/img/mdh-mark-outline.svg" alt="" aria-hidden="true" />
+    <div class="wrap">
+      <span class="label">Get started</span>
+      <h2>Show us what you're building.</h2>
+      <p>Start with a free review, or tell us about your project and we will point you to the right fit.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#request-free_review">Request a free review <span class="arr">→</span></a>
+        <a class="btn btn-line cta-line" href="#request-build">Plan a website <span class="arr">→</span></a>
+      </div>
+    </div>
+  </section>
+<script is:inline>
+  // On phones the packages are stacked cards; make #tier links land on the visible one.
+  (function () {
+    function go() {
+      var id = location.hash.slice(1);
+      var stack = document.querySelector('.pk-stack');
+      if (!id || !stack || getComputedStyle(stack).display === 'none') return;
+      var card = stack.querySelector('[data-tier="' + id + '"]');
+      if (card) card.scrollIntoView();
+    }
+    window.addEventListener('load', go);
+    window.addEventListener('hashchange', go);
+  })();
+</script>
+  <RequestModal />
+</BaseLayout>

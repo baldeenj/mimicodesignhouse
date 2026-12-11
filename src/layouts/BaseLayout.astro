@@ -2,12 +2,18 @@
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
+  bodyClass?: string;
 }
 
 const {
   title = 'Mimico Design House — Human by Design. Seamless by Execution.',
   description = 'Mimico Design House is a research-led, human-centered UX consultancy. We turn complex, data-rich enterprise products into experiences people actually understand — grounded in research, engineered to ship.',
+  noindex = false,
+  bodyClass = '',
 } = Astro.props;
+// Staging builds (npm run build:staging) are never indexed and show a ribbon.
+const isStaging = import.meta.env.PUBLIC_SITE_ENV === 'staging';
 ---
 
 <!DOCTYPE html>
@@ -18,6 +24,7 @@ const {
 <title>{title}</title>
 <meta name="description" content={description} />
 <meta name="theme-color" content="#FDFDFC" />
+{(noindex || isStaging) && <meta name="robots" content="noindex, nofollow" />}
 
 <meta property="og:type" content="website" />
 <meta property="og:title" content={title} />
@@ -33,23 +40,25 @@ const {
 <link rel="preload" href="/assets/fonts/archivo-expanded-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/assets/css/styles.css" />
 </head>
-<body>
+<body class={bodyClass || undefined}>
 
+{isStaging && <div class="staging-ribbon" role="note">Staging preview. Not the live site.</div>}
 <div class="page-bg" aria-hidden="true"><div class="page-bg-mark"></div></div>
 
 <header>
   <div class="wrap nav">
     <a href="/" class="brand"><img class="brand-mark" src="/assets/img/mdh-mark.svg" alt="" width="26" height="28" />Mimico Design House</a>
     <nav class="navlinks" id="navlinks">
-      <a href="/#services">Services</a>
-      <a href="/portfolio/">Work</a>
-      <a href="/#process">Method</a>
+      <a href="/#services">Expertise</a>
+      <a href="/services/">Design Help</a>
+      <a href="/portfolio/">Portfolio</a>
       <a href="/articles/">Insights</a>
+      <a href="/#contact">Contact us</a>
       {/* Below the breakpoint the bar has no room for the CTA, so it rides at
           the foot of the panel instead. Exactly one of the two is ever shown. */}
-      <a href="/#contact" class="btn btn-primary nav-cta-panel">Start a conversation <span class="arr">→</span></a>
+      <a href="/services/" class="btn btn-primary nav-cta-panel">Get design help <span class="arr">→</span></a>
     </nav>
-    <a href="/#contact" class="btn btn-primary nav-cta-bar">Start a conversation <span class="arr">→</span></a>
+    <a href="/services/" class="btn btn-primary nav-cta-bar">Get design help <span class="arr">→</span></a>
     <button type="button" class="navtoggle" aria-expanded="false" aria-controls="navlinks" aria-label="Menu">
       <span class="navtoggle-box" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
@@ -79,16 +88,67 @@ const {
         <img class="foot-logo" src="/assets/img/mdh-logo.svg" alt="Mimico Design House" />
         <p class="foot-blurb">Human by Design. Seamless by Execution. Guiding design and development teams to create clear, intuitive digital experiences.</p>
       </div>
-      <div class="fcol"><h5>Studio</h5><a href="/#services">Services</a><a href="/portfolio/">Work</a><a href="/#process">Method</a></div>
-      <div class="fcol"><h5>Insights</h5><a href="/articles/">Posts</a><a href="/vlogs/">Vlog</a><a href="/portfolio/">Portfolio</a></div>
+      <div class="fcol"><h5>Studio</h5><a href="/#services">Expertise</a><a href="/portfolio/">Portfolio</a><a href="/services/">Design Help</a></div>
+      <div class="fcol"><h5>Insights</h5><a href="/articles/">Posts</a><a href="/vlogs/">Vlog</a></div>
       <div class="fcol"><h5>Connect</h5><a href="https://www.linkedin.com/company/mimico-design-house" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.youtube.com/@mimicodesignhouse" target="_blank" rel="noopener noreferrer">YouTube</a><a href="https://www.facebook.com/profile.php?id=61583685059513" target="_blank" rel="noopener noreferrer">Facebook</a><a href="/#contact">Contact</a></div>
     </div>
     <div class="foot-bot">
       <span>© 2026 Mimico Design House Inc.</span>
+      <span class="foot-legal"><a href="/legal/privacy-policy/">Privacy</a><a href="/legal/free-review-terms/">Free review terms</a><a href="/legal/consulting-hours-terms/">Hours terms</a></span>
       <span>Serving clients globally</span>
     </div>
   </div>
 </footer>
+
+<script is:inline>
+// Shared inline validation: highlights invalid fields and shows a message under each one (no browser bubbles).
+window.mdhValidate = function (form) {
+  function clear(el) {
+    el.removeAttribute("aria-invalid");
+    var box = el.closest("label") || el.parentNode;
+    var old = box.querySelector(".cf-err[data-for='" + (el.name || "") + "']");
+    if (old) old.remove();
+  }
+  var missing = {
+    name: "Enter your name.",
+    email: "Enter your email address so we can reply.",
+    hours: "Enter how many hours you'd like (1 to 500).",
+    description: "Tell us a little about your design or project.",
+    message: "Tell us where complexity is slowing you down.",
+    terms_ack: "Please tick this box to accept the terms and continue.",
+    asset_type: "Choose what you have so far.",
+    start_when: "Choose when you'd like to start."
+  };
+  function message(el) {
+    var v = el.validity;
+    if (v.valueMissing && missing[el.name]) return missing[el.name];
+    if (el.type === "checkbox") return "Please tick this box to continue.";
+    if (v.valueMissing) return el.tagName === "SELECT" ? "Please choose an option." : "This field is required.";
+    if (v.typeMismatch && el.type === "email") return "That email address doesn\u2019t look right. Check it and try again.";
+    if (v.rangeUnderflow || v.rangeOverflow) return "Hours must be a whole number from " + el.min + " to " + el.max + ".";
+    if (v.badInput || v.stepMismatch) return "Enter a whole number of hours.";
+    return el.validationMessage || "Please check this field.";
+  }
+  Array.prototype.forEach.call(form.querySelectorAll(".cf-err"), function (n) { n.remove(); });
+  Array.prototype.forEach.call(form.querySelectorAll("[aria-invalid]"), function (n) { n.removeAttribute("aria-invalid"); });
+  var bad = Array.prototype.filter.call(form.elements, function (el) {
+    return el.willValidate && !el.checkValidity();
+  });
+  bad.forEach(function (el) {
+    el.setAttribute("aria-invalid", "true");
+    var msg = document.createElement("span");
+    msg.className = "cf-err";
+    msg.setAttribute("role", "alert");
+    msg.setAttribute("data-for", el.name || "");
+    msg.textContent = message(el);
+    (el.closest("label") || el.parentNode).appendChild(msg);
+    var fix = function () { clear(el); };
+    el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", fix, { once: true });
+  });
+  if (bad.length) bad[0].focus();
+  return bad.length === 0;
+};
+</script>
 
 <script is:inline>
 (function () {
@@ -102,8 +162,12 @@ const {
     if (form.dataset.sending) return;
     var email = (form.querySelector("[name=email]") || {}).value || "";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) {
-      status.textContent = "Please enter a valid email address.";
+      status.textContent = email.trim() ? "That email address doesn\u2019t look right. Check it and try again." : "Enter your email address to subscribe.";
       status.className = "nl-status is-err";
+      var nlEmail = form.querySelector("[name=email]");
+      nlEmail.setAttribute("aria-invalid", "true");
+      nlEmail.focus();
+      nlEmail.addEventListener("input", function () { nlEmail.removeAttribute("aria-invalid"); }, { once: true });
       return;
     }
     form.dataset.sending = "1";
@@ -185,7 +249,7 @@ const {
     document.addEventListener("click", function (e) {
       if (navOpen() && !navPanel.contains(e.target) && !navToggle.contains(e.target)) setNav(false);
     });
-    var mWide = window.matchMedia("(min-width:901px)");
+    var mWide = window.matchMedia("(min-width:1061px)");
     var onWide = function () { if (mWide.matches) setNav(false); };
     mWide.addEventListener ? mWide.addEventListener("change", onWide) : mWide.addListener(onWide);
   }

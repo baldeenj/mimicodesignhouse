@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import versions from '../../../worker/terms-versions.json';
+
+export function getStaticPaths() {
+  const mods = import.meta.glob('../../legal/*.md', { eager: true }) as Record<string, any>;
+  return Object.entries(mods).map(([path, mod]) => {
+    const doc = path.split('/').pop()!.replace(/\.md$/, '');
+    return { params: { doc }, props: { Content: mod.Content, doc } };
+  });
+}
+
+const { Content, doc } = Astro.props;
+const meta = (versions as Record<string, { version: string; effective: string; title: string }>)[doc];
+---
+
+<BaseLayout title={`${meta.title} — Mimico Design House`} description={`${meta.title} for Mimico Design House.`}>
+  <div class="wrap">
+    <div class="content-body legal-body">
+      <p class="legal-meta">Version {meta.version}{meta.effective ? ` · Effective ${meta.effective}` : ' · Draft, not yet in effect'}</p>
+      <div class="prose"><Content /></div>
+    </div>
+  </div>
+</BaseLayout>

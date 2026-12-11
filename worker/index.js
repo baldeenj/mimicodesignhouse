@@ -4,6 +4,8 @@
 // admin SPA fallback.
 import { onRequestPost } from "../functions/api/contact.js";
 import { onRequestPost as onSubscribe } from "../functions/api/subscribe.js";
+import { onRequestPost as onRequestIntake } from "./intake.js";
+import { onStripeWebhook } from "./stripe.js";
 import { runNewsletter } from "./newsletter.js";
 
 export default {
@@ -24,6 +26,22 @@ export default {
         return new Response("Method Not Allowed", { status: 405 });
       }
       return onSubscribe({ request, env });
+    }
+
+    // Services intake (free review / consulting hours / build requests).
+    if (url.pathname === "/api/request") {
+      if (request.method !== "POST") {
+        return new Response("Method Not Allowed", { status: 405 });
+      }
+      return onRequestIntake({ request, env, ctx });
+    }
+
+    // Stripe webhook (payment confirmation for consulting hours).
+    if (url.pathname === "/api/stripe-webhook") {
+      if (request.method !== "POST") {
+        return new Response("Method Not Allowed", { status: 405 });
+      }
+      return onStripeWebhook({ request, env, ctx });
     }
 
     // Tina admin SPA: serve the shell for client-side routes with no static asset.

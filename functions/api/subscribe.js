@@ -9,6 +9,7 @@
  *   RESEND_API_KEY       — Resend API key (already set for the contact form)
  *   RESEND_AUDIENCE_ID   — id of the Resend Audience subscribers are added to
  *   NEWSLETTER_FROM      — verified sender, e.g. "Mimico Design House <hello@mimicodesignhouse.com>"
+ *   MAILING_ADDRESS      — postal address shown in email footers (required by CASL)
  *   SITE_URL             — e.g. "https://www.mimicodesignhouse.com" (for logo/link)
  */
 
@@ -21,7 +22,7 @@ function json(body, status = 200) {
   });
 }
 
-function welcomeEmail(siteUrl) {
+function welcomeEmail(siteUrl, mailingAddress = "") {
   const logo = `${siteUrl}/assets/img/mdh-logo.png`;
   return `
   <div style="margin:0;padding:0;background:#ECEAE4;">
@@ -44,6 +45,7 @@ function welcomeEmail(siteUrl) {
           <tr><td style="padding:28px 40px 34px;border-top:1px solid #ECEAE4;margin-top:20px;">
             <p style="margin:18px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#8A8D93;">
               Mimico Design House Inc. · Serving clients globally<br/>
+              ${mailingAddress ? `${mailingAddress.replace(/[<>&]/g, "")}<br/>` : ""}
               You're receiving this because you subscribed at mimicodesignhouse.com.
             </p>
           </td></tr>
@@ -112,7 +114,7 @@ export async function onRequestPost({ request, env }) {
           from,
           to: [email],
           subject: "You're subscribed to Mimico Design House",
-          html: welcomeEmail(siteUrl),
+          html: welcomeEmail(siteUrl, env.MAILING_ADDRESS || ""),
         }),
       });
     } catch (err) {

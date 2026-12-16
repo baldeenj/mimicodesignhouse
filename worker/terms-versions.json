@@ -1,5 +1,6 @@
 {
   "free-review-terms": { "version": "1.0", "effective": "December 9, 2026", "title": "Free Design Review Terms" },
   "consulting-hours-terms": { "version": "1.0", "effective": "December 9, 2026", "title": "Consulting Hours Terms" },
-  "privacy-policy": { "version": "1.0", "effective": "December 9, 2026", "title": "Privacy Policy" }
+  "privacy-policy": { "version": "1.0", "effective": "December 9, 2026", "title": "Privacy Policy" },
+  "security": { "version": "1.0", "effective": "December 16, 2026", "title": "Security Overview" }
 }

@@ -1,0 +1,321 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const reasons = [
+  {
+    tab: 'Regulated environments',
+    t: 'I have done it in your kind of environment',
+    d: 'Banking, aviation, transit, retail and government. These are regulated, high-stakes products with many stakeholders, legacy constraints and users who cannot afford to get it wrong. I know how to move a design through that.',
+    proof: [
+      'Online banking, business banking and credit applications for RBC, TD, CIBC and Scotiabank.',
+      'A COVID relief portal and a roadside data capture application for the Ontario Ministry of Transportation.',
+      'Accessibility built in from the start, to WCAG and AODA expectations.',
+    ],
+    tags: ['Banking', 'Aviation', 'Government', 'Insurance', 'Retail', 'Postal'],
+    link: { href: '/portfolio/', label: 'See the work' },
+  },
+  {
+    tab: 'Research first',
+    t: 'Research first, then measurable outcomes',
+    d: 'Every engagement starts with the people who use the product. I interview, observe and test, then tie each design decision to a result you can measure, such as faster tasks, higher completion and fewer errors.',
+    proof: [
+      '45% reduction in time-to-task on the Ministry of Labour health and safety training site.',
+      '32% higher completion on the CIBC credit card application.',
+      'Field research with operational staff in live environments at Air Canada.',
+    ],
+    tags: ['User interviews', 'Usability testing', 'Surveys', 'Journey mapping', 'Personas', 'Service blueprints'],
+    link: { href: '/portfolio/government-of-ontario/', label: 'Read the case study' },
+  },
+  {
+    tab: 'Design and engineering',
+    t: 'I speak both design and engineering',
+    d: 'My training is in computer science and human-computer interaction, plus a master’s in economics and finance. I have built prototypes in HTML, CSS and JavaScript, so what I design is something your developers can build, and the business case holds up.',
+    proof: [
+      'M.Sc. in Computer Science (Software Engineering and HCI), Queen’s University.',
+      'M.A. in International Economics and Finance, Toronto Metropolitan University.',
+      'Hands-on with HTML, CSS, JavaScript, Angular and React.',
+    ],
+    tags: ['HTML', 'CSS', 'JavaScript', 'Angular', 'React', 'Design systems', 'Figma', 'Axure'],
+    link: { href: '#career', label: 'See my career' },
+  },
+  {
+    tab: 'AI and data products',
+    t: 'Practical experience with AI and data-heavy products',
+    d: 'At Air Canada I designed AI applications that turn machine-learning predictions into decisions operations teams trust. I work closely with data scientists to make complex models understandable.',
+    proof: [
+      '40% faster forecast reviews on the Air Canada passenger forecasting application.',
+      '20–25% faster delay response on the Air Canada on-time performance AI application.',
+      'AI-driven pilot and simulator reservation tools for CAE.',
+    ],
+    tags: ['Machine learning', 'Data dashboards', 'Decision support', 'Service design', 'Agile delivery'],
+    link: { href: '/portfolio/air-canada/', label: 'Read the case study' },
+  },
+  {
+    tab: 'Direct access',
+    t: 'The person you talk to does the work',
+    d: 'There is no hand-off to a junior team. You work directly with me, from the first conversation to the final design.',
+    proof: [
+      'Research, interaction design, prototypes and design specifications from one person.',
+      'Start with a free design review before you commit to anything.',
+      'Work by the hour, or have a complete website designed, built and launched.',
+    ],
+    tags: ['Research', 'Interaction design', 'Prototyping', 'Design specs'],
+    link: { href: '/services/', label: 'See Design Help' },
+  },
+];
+
+const timeline = [
+  {
+    y: '2010 – Present', r: 'Design Director & Founder', o: 'Mimico Design House', now: true,
+    a: ['Lead UX strategy, product design and research for AI, fintech and public-sector clients.', 'Provide design leadership and design thinking for complex SaaS and AI systems.'],
+  },
+  {
+    y: '2025 – Present', r: 'Senior UX Researcher', o: 'Government of Ontario', now: true,
+    a: ['Plan and run qualitative and quantitative studies, and turn the findings into personas, journey maps and prototypes.', 'Facilitate design thinking workshops and mentor cross-functional teams.'],
+  },
+  {
+    y: '2022 – 2025', r: 'AI Product Designer', o: 'Air Canada',
+    a: ['Designed AI and data applications that turn machine-learning models into decisions operations and planning teams trust.', 'Worked side by side with data scientists, engineers and QA in an Agile team.'],
+    hl: true,
+    href: '/portfolio/air-canada/',
+  },
+  {
+    y: '2021 – 2022', r: 'User Experience Designer', o: 'Government of Ontario, Ministry of Transportation',
+    a: ['Designed a COVID relief portal for heavy commercial vehicle operators and a roadside data capture application.', 'Ran discovery workshops and usability testing, and delivered designs that met Ontario’s digital standards.'],
+  },
+  {
+    y: '2020 – 2021', r: 'Senior User Experience Designer', o: 'CAE',
+    a: ['Designed mobile and desktop AI-driven applications for pilot training and simulator reservations.'],
+    href: '/portfolio/cae/',
+  },
+  {
+    y: '2020', r: 'Senior UX Designer and Design Lead', o: 'Havas Canada, for TD Bank',
+    a: ['Led design of the TD Travel Insurance quoter and commercial business banking applications.'],
+    hl: true,
+    href: '/portfolio/td/',
+  },
+  {
+    y: '2019', r: 'Senior UX Designer and Senior Information Architect', o: 'Scotiabank; milk.org redesign',
+    a: ['Led the redesign of business client onboarding and credit applications at Scotiabank.', 'Rebuilt the information architecture for milk.org.'],
+    href: '/portfolio/milk-org/',
+  },
+  {
+    y: '2013 – 2019', r: 'Senior UX Designer and Information Architect', o: 'RBC, Canada Post, Canadian Tire, CIBC',
+    a: ['Led experience design for the RBC Express commercial banking platform, and for the Canada Post mobile app on iOS and Android.', 'Designed an in-store product kiosk for Canadian Tire and the account opening experience for CIBC.com.'],
+    hl: true,
+    href: '/portfolio/rbc-express-dashboard/',
+  },
+  {
+    y: '2010 – 2013', r: 'Interaction Designer and UX Lead', o: 'TD, CIBC, RBC',
+    a: ['Helped define design standards and design systems, and mentored colleagues in using them.', 'Led interaction design across investing, insurance and online banking.'],
+  },
+  {
+    y: '2003 – 2010', r: 'Web developer, QA specialist and UX Designer', o: 'Namzak Labs; Platform Computing (now IBM Spectrum Computing)',
+    a: ['Moved from QA and web development into UX design, building prototypes for cloud and high-performance computing products.', 'Received an award of appreciation for a prototype of the company’s web-based cloud management product.'],
+  },
+];
+
+const education = [
+  { d: 'M.A. International Economics & Finance', s: 'Toronto Metropolitan University', y: '2015' },
+  { d: 'M.Sc. Computer Science (Software Engineering & HCI)', s: 'Queen’s University', y: '2003' },
+  { d: 'B.Sc. Honours, Computer Science & Economics', s: 'Trent University', y: '2001' },
+  { d: 'International Baccalaureate Diploma (full scholarship)', s: 'United World College of the American West', y: '1997' },
+];
+
+const publications = [
+  {
+    c: 'Jabarin, B., Wu, J., Vertegaal, R., and Grigorov, L. “Establishing Remote Conversations Through Eye Contact with Physical Awareness Proxies.”',
+    v: 'Extended Abstracts of ACM CHI 2003 Conference on Human Factors in Computing Systems, 2003.',
+  },
+  {
+    c: 'Jabarin, B., and Graham, T. C. N. “Architectures for Widget-Level Plasticity.”',
+    v: 'Proceedings of the 10th International Workshop on Design, Specification, and Verification of Interactive Systems (DSVIS), June 2003.',
+  },
+];
+
+const work = [
+  { slug: 'air-canada', client: 'Air Canada', v: '40%', l: 'faster forecast reviews' },
+  { slug: 'rbc-fx', client: 'RBC', v: '~25%', l: 'faster transaction completion' },
+  { slug: 'government-of-ontario', client: 'Government of Ontario', v: '45%', l: 'reduction in time-to-task' },
+];
+---
+
+<BaseLayout
+  title="About Baha Jabarin — Mimico Design House"
+  description="Baha Jabarin is the founder and design director of Mimico Design House: 20+ years of UX, research and product design for banks, airlines and government."
+>
+  <div class="wrap">
+    <div class="page-hd">
+      <h1>About Baha</h1>
+      <p class="lead lead-lg">I turn complex, data-rich products into experiences people understand, and I back every decision with research.</p>
+    </div>
+  </div>
+
+  <section class="ab-intro">
+    <div class="wrap">
+      <div class="ab-bio">
+        <figure class="ab-photo">
+          <div class="ab-frame">
+            <img src="/assets/img/baha-jabarin.jpg" alt="Baha Jabarin, founder and design director of Mimico Design House" width="720" height="900" loading="eager" decoding="async" />
+          </div>
+          <figcaption><strong>Baha Jabarin</strong><span>Design Director &amp; Founder, Mimico Design House</span></figcaption>
+        </figure>
+        <h2>Design that holds up in the real world.</h2>
+        <p>I love building usable interfaces that simplify complex business problems. My journey in this field started while I was studying computer science and human-computer interaction at Queen’s University, where my research on adaptive interfaces was published at ACM CHI and DSVIS in 2003. What makes my work successful is that I love working with people, understanding how they work and behave, and then building the system around them.</p>
+        <p>I began designing and building for the web in 2003, and for over two decades I have led UX, research and interaction design for some of Canada’s largest organizations, including RBC, TD, CIBC, Scotiabank, Canada Post, CAE, Air Canada and the Government of Ontario. I founded Mimico Design House to bring that depth of experience to teams who need clear thinking and senior hands-on design, whether that is a product, a service or a website.</p>
+        <p>My approach has always been simple. I listen to the people who use the product, work through the complexity with the people who build it, and design something that is clear enough to ship and measurable once it does.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="ab-why">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Why work with me</h2>
+        <p class="lead">What you get when you bring a product, a design or a website to Mimico Design House.</p>
+      </div>
+      <div class="ab-flips">
+        {reasons.map((r, i) => (
+          <article class="ab-flip">
+            <div class="ab-flip-inner">
+              <div class="ab-flip-face ab-flip-front">
+                <span class="ab-flip-no">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{r.t}</h3>
+                <p>{r.d}</p>
+                <button type="button" class="ab-flip-btn" data-flip aria-label={`See the proof: ${r.tab}`}>See the proof <span class="arr" aria-hidden="true">↻</span></button>
+              </div>
+              <div class="ab-flip-face ab-flip-back">
+                <span class="ab-flip-no">{String(i + 1).padStart(2, '0')} · {r.tab}</span>
+                <h4>The proof</h4>
+                <ul class="ab-flip-proof">
+                  {r.proof.map((x) => <li>{x}</li>)}
+                </ul>
+                <div class="svc-tags ab-flip-tags">
+                  {r.tags.map((x) => <span class="svc-tag">{x}</span>)}
+                </div>
+                <div class="ab-flip-foot">
+                  <a class="ab-flip-link" href={r.link.href}>{r.link.label} <span class="arr">→</span></a>
+                  <button type="button" class="ab-flip-btn" data-flip aria-label={`Back to: ${r.t}`}>Back <span class="arr" aria-hidden="true">↺</span></button>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="ab-work">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Results you can check</h2>
+        <p class="lead">A few of the engagements behind the numbers. Each has a full case study.</p>
+      </div>
+      <div class="ab-work-grid">
+        {work.map((w) => (
+          <a class="ab-work-card" href={`/portfolio/${w.slug}/`}>
+            <span class="ab-work-client">{w.client}</span>
+            <strong>{w.v}</strong>
+            <span class="ab-work-lab">{w.l}</span>
+            <span class="dh-more">Read the case study <span class="arr">→</span></span>
+          </a>
+        ))}
+      </div>
+      <p class="ab-work-all"><a class="btn btn-line" href="/portfolio/">See all work <span class="arr">→</span></a></p>
+    </div>
+  </section>
+
+  <section class="ab-career" id="career">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Two decades of product work</h2>
+        <p class="lead">Roles, and what came out of them, from my first prototypes to AI products for national organizations.</p>
+      </div>
+      <ol class="ab-timeline">
+        {timeline.map((t, i) => (
+          <li class:list={['ab-t', i % 2 ? 'ab-t--r' : 'ab-t--l', t.hl && 'ab-t--hl', t.now && 'ab-t--now']}>
+            <span class="ab-t-y">{t.y}</span>
+            <div class="ab-t-card">
+              <h3>{t.r}</h3>
+              <p class="ab-t-org">{t.o}</p>
+              <ul class="ab-t-list">
+                {t.a.map((x) => <li>{x}</li>)}
+              </ul>
+{t.href && <a class="ab-t-link" href={t.href}>Read the case study <span class="arr">→</span></a>}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="ab-edu">
+    <div class="wrap ab-edu-grid">
+      <div>
+        <span class="label">Education</span>
+        <ul class="ab-edu-list">
+          {education.map((e) => (
+            <li><strong>{e.d}</strong><span>{e.s}, {e.y}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <span class="label">Publications</span>
+        <ul class="ab-edu-list">
+          {publications.map((p) => (
+            <li><strong>{p.c}</strong><span>{p.v}</span></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta sec-angled">
+    <img class="cta-mark" src="/assets/img/mdh-mark-outline.svg" alt="" aria-hidden="true" />
+    <div class="wrap">
+      <span class="label">Work with me</span>
+      <h2>Let’s talk about your product.</h2>
+      <p>Start with a free review of your design, or tell me about your project and I will point you to the right fit.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/services/#request-free_review">Request a free review <span class="arr">→</span></a>
+        <a class="btn btn-line cta-line" href="/#contact">Get in touch <span class="arr">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    // "Why work with me" flip cards. Without JS the cards simply show front and back stacked.
+    (function () {
+      var wrap = document.querySelector('.ab-flips');
+      if (!wrap) return;
+      wrap.classList.add('is-js');
+      wrap.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-flip]');
+        if (!btn) return;
+        var card = btn.closest('.ab-flip');
+        var on = !card.classList.contains('is-flipped');
+        card.classList.toggle('is-flipped', on);
+        // Move focus to the button on the face that is now showing, once it becomes visible.
+        var next = card.querySelector(on ? '.ab-flip-back [data-flip]' : '.ab-flip-front [data-flip]');
+        setTimeout(function () { if (next) next.focus(); }, 320);
+      });
+    })();
+  </script>
+  <script is:inline>
+    // Alternating timeline: cards slide in from their own side as they scroll into view.
+    // Content is fully visible unless JS runs and motion is allowed.
+    (function () {
+      var list = document.querySelector('.ab-timeline');
+      if (!list || !('IntersectionObserver' in window)) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var items = list.querySelectorAll('.ab-t');
+      list.classList.add('ab-anim');
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+        });
+      }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+      items.forEach(function (el) { io.observe(el); });
+    })();
+  </script>
+</BaseLayout>

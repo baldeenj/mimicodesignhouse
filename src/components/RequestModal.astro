@@ -217,7 +217,7 @@ const assetTypes = [
     <div class="req-done" id="reqDone" hidden tabindex="-1">
       <span class="label" id="reqLabel">Request received</span>
       <h2 id="reqHeading">Thank you.</h2>
-      <p>Your reference is <strong id="reqRef"></strong>. A confirmation is on its way to your inbox.</p>
+      <p>Your reference is <strong id="reqRef"></strong><span id="reqConfirm">. A confirmation is on its way to your inbox.</span></p>
       <p id="reqNext"></p>
       <button type="button" class="btn btn-line" data-req-close>Close <span class="arr">→</span></button>
     </div>
@@ -378,6 +378,12 @@ const assetTypes = [
   }
   window.addEventListener("hashchange", route);
 
+  // The "confirmation email" sentence is only true when we actually email the customer straight away.
+  // Paid requests are emailed after payment, so the cancelled and payment-error screens drop it.
+  function setConfirm(emailed) {
+    document.getElementById("reqConfirm").textContent = emailed ? ". A confirmation is on its way to your inbox." : ".";
+  }
+
   // Coming back from Stripe Checkout: /services/?payment=success|cancelled&ref=...
   function showPaymentReturn() {
     var q = new URLSearchParams(location.search);
@@ -391,12 +397,14 @@ const assetTypes = [
       document.getElementById("reqTitle").textContent = "Payment received";
       document.getElementById("reqLabel").textContent = "Payment received";
       document.getElementById("reqHeading").textContent = "Thank you.";
+      setConfirm(true);
       document.getElementById("reqNext").textContent = "Your payment went through and a receipt is on its way to your inbox. We'll be in touch within a couple of business days to schedule your first session. Your hours are valid for 90 days.";
     } else {
       document.getElementById("reqTitle").textContent = "Payment not completed";
       document.getElementById("reqLabel").textContent = "Payment not completed";
       document.getElementById("reqHeading").textContent = "Nothing was charged.";
-      document.getElementById("reqNext").textContent = "Your request is saved, but the payment wasn't completed. You can submit the form again to restart payment, or just reply to our email and we'll send you a payment link.";
+      setConfirm(false);
+      document.getElementById("reqNext").textContent = "Your request is saved, but the payment wasn't completed. Submit the form again to restart payment, or email hello@mimicodesignhouse.com with your reference number and we'll send you a payment link.";
     }
     history.replaceState(null, "", location.pathname + location.hash);
     if (!dialog.open) dialog.showModal();
@@ -426,8 +434,10 @@ const assetTypes = [
         document.getElementById("reqRef").textContent = data.ref;
         if (data.payment_error) {
           document.getElementById("reqHeading").textContent = "Request received";
+          setConfirm(false);
           document.getElementById("reqNext").textContent = "We couldn't start the online payment just now, and nothing was charged. We'll email you a payment link within a couple of business days.";
         } else {
+        setConfirm(true);
         document.getElementById("reqNext").textContent = form.tier.value === "free_review"
           ? "We'll read your request and email you to accept it. Your 5-business-day turnaround starts from that acceptance email."
           : "We'll reply within a couple of business days to talk through next steps.";

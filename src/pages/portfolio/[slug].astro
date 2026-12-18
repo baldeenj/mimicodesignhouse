@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { PLAIN, summary, inline, parseCase, type Fig } from '../../lib/cine';
 
 export async function getStaticPaths() {
   const portfolio = await getCollection('portfolio');
@@ -11,96 +12,114 @@ export async function getStaticPaths() {
 }
 
 const { item } = Astro.props;
-const { Content } = await item.render();
+const all = (await getCollection('portfolio')).sort((a, b) => a.data.client.localeCompare(b.data.client));
+const next = all[(all.findIndex((p) => p.slug === item.slug) + 1) % all.length];
+const plain = (slug: string, fallback: string) => PLAIN[slug] ?? fallback;
+const { role, secs } = parseCase(item.body);
+const find = (re: RegExp) => secs.find((x) => re.test(x.key));
+const overview = find(/^overview/);
+const outcomes = find(/^outcomes/);
+const tools = find(/^tools/);
+const heroImg = secs.flatMap((x) => x.figs).flatMap((f) => f.imgs)[0]?.src ?? '';
+const firstSentence = (overview?.paras[0] ?? item.data.description).split(/(?<=\.)\s/)[0];
+const toolList = (tools?.paras[0] ?? '').split('·').map((t) => t.trim()).filter(Boolean);
+// A section is "pinned" (one idea at a time) when it has 2+ bullets or 2+ paragraphs.
+const itemsOf = (x: (typeof secs)[number]) => (x.bullets.length >= 2 ? x.bullets : x.paras.length >= 2 ? x.paras : []);
+const figLabel = (f: Fig) => f.imgs[0]?.alt ?? '';
+const rest = secs.filter((x) => x !== tools && x !== outcomes);
 ---
 
 <BaseLayout
-  title={`${item.data.client} — ${item.data.title} · Mimico Design House`}
+  title={`${item.data.client} — ${plain(item.slug, item.data.title)} · Mimico Design House`}
   description={item.data.description}
+  bodyClass="has-cine"
 >
-  <div class="wrap">
-    <a href="/portfolio/" class="back-link">All work</a>
-    <div class="content-header">
-      <div class="tag">{item.data.client}</div>
-      <h1>{item.data.title}</h1>
-      {item.data.tags.length > 0 && (
-        <div class="meta" style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-          {item.data.tags.map(tag => (
-            <span style="background:var(--surface);border:1px solid var(--line);border-radius:2px;padding:4px 10px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">{tag}</span>
-          ))}
+  <link rel="stylesheet" href="/assets/css/cine.css" />
+  <div class="cine-pr" id="cinePr"></div>
+  <main class="cine">
+    <section class="cine-hero">
+      <div class="bg" style={heroImg ? `background-image:url(${heroImg})` : ''}></div><div class="vig"></div>
+      <div class="wrap">
+        <div class="kick"><a href="/portfolio/">Work</a> / {item.data.client}</div>
+        <h1>{plain(item.slug, item.data.title)}</h1>
+        <p class="sum">{summary(item.data.description)}.</p>
+        <div class="cine-meta">
+          <div><small>Client</small>{item.data.client}</div>
+          <div><small>Project</small>{item.data.title}</div>
+          {role && <div><small>Role</small>{role}</div>}
+          {item.data.tags.length > 0 && <div><small>Disciplines</small>{item.data.tags.join(' · ')}</div>}
         </div>
-      )}
-    </div>
-    <div class="content-body">
-      <div class="prose">
-        <Content />
       </div>
-    </div>
-  </div>
+      <span class="arr" aria-hidden="true">↓</span>
+    </section>
 
-  <script is:inline>
-    (function () {
-      var body = document.querySelector(".content-body");
-      var prose = body && body.querySelector(".prose");
-      if (!prose) return;
-      var figures = [].slice.call(prose.querySelectorAll(":scope > figure"));
-      var wide = window.matchMedia("(min-width: 1000px)").matches;
-      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      // Only enhance content-rich studies on wide screens; otherwise keep the
-      // normal inline-figure reading layout (the graceful fallback).
-      if (figures.length < 2 || !wide) return;
+    <section class="wrap cine-st"><p id="cineStm">{firstSentence}</p></section>
 
-      // Build the sticky media panel; lift each figure's image + caption into it.
-      var media = document.createElement("aside");
-      media.className = "cs-media";
-      var inner = document.createElement("div");
-      inner.className = "cs-media-inner";
-      media.appendChild(inner);
-      var count = document.createElement("div");
-      count.className = "cs-count";
-      count.innerHTML = '<span class="cs-cur">1</span> / ' + figures.length;
-      media.appendChild(count);
+    {rest.map((x) => {
+      const items = x === overview ? [] : itemsOf(x);
+      const pinned = items.length >= 2;
+      return (
+        <>
+          {pinned ? (
+            <section class="cine-pin" data-pin aria-label={x.title}>
+              <div class="cine-stage" style="grid-template-columns:.8fr 1.3fr">
+                <div>
+                  <div class="lab">{x.title.replace(/^our /i, 'Our ')}</div>
+                  <h2>{/challenge/i.test(x.key) ? 'What stood in the way' : /approach/i.test(x.key) ? 'How we worked' : x.title}</h2>
+                  <div class="cnt" data-count>01 / {String(items.length).padStart(2, '0')}</div>
+                  <div class="trk"><i data-fill></i></div>
+                </div>
+                <div class="cine-txt">
+                  {items.map((t, i) => (
+                    <div class={`cine-slide${i === 0 ? ' on' : ''}`} data-slide>
+                      <b>{String(i + 1).padStart(2, '0')}</b>
+                      <p class={t.length > 70 ? 'long' : ''} set:html={inline(t)} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ) : x === overview ? null : (
+            <section class="wrap cine-sec">
+              <div class="lab">{x.title}</div>
+              {x.paras.map((t) => <p set:html={inline(t)} />)}
+              {x.bullets.map((t) => <p set:html={inline(t)} />)}
+            </section>
+          )}
+          {x.figs.map((f) => (
+            <section class="wrap cine-fig">
+              {f.imgs.length === 1 ? (
+                <div class="cine-win"><div class="bar"><i></i><i></i><i></i></div><div class="vp"><img src={f.imgs[0].src} alt={f.imgs[0].alt} loading="lazy" /></div></div>
+              ) : (
+                <div class={`cine-phones n${Math.min(f.imgs.length, 4)}`}>
+                  {f.imgs.map((im) => <img src={im.src} alt={im.alt} loading="lazy" />)}
+                </div>
+              )}
+              {f.caption && <p class="cine-cap">{f.caption}</p>}
+            </section>
+          ))}
+        </>
+      );
+    })}
 
-      var markers = [];
-      figures.forEach(function (fig, i) {
-        var mk = document.createElement("span");
-        mk.className = "cs-anchor";
-        mk.setAttribute("data-i", i);
-        fig.parentNode.replaceChild(mk, fig);
-        markers.push(mk);
-        var item = document.createElement("figure");
-        item.className = "cs-media-item" + (i === 0 ? " active" : "");
-        item.innerHTML = fig.innerHTML;
-        inner.appendChild(item);
-      });
-      body.appendChild(media);
-      body.classList.add("cs-on");
+    {outcomes && (
+      <section class="wrap cine-out">
+        <h2>What shipped</h2>
+        {outcomes.note && <p class="src">{outcomes.note.replace(/\.$/, '')}.</p>}
+        <ul class="cine-ol">
+          {(outcomes.bullets.length ? outcomes.bullets : outcomes.paras).map((t, i) => (
+            <li><span>{String(i + 1).padStart(2, '0')}</span><div set:html={inline(t)} /></li>
+          ))}
+        </ul>
+        {toolList.length > 0 && <div class="cine-tools">{toolList.map((t) => <span>{t}</span>)}</div>}
+      </section>
+    )}
 
-      var items = [].slice.call(inner.querySelectorAll(".cs-media-item"));
-      var cur = count.querySelector(".cs-cur");
-      var active = -1;
-      function setActive(i) {
-        if (i === active) return;
-        active = i;
-        items.forEach(function (it, k) { it.classList.toggle("active", k === i); });
-        cur.textContent = i + 1;
-      }
-      var ticking = false;
-      function update() {
-        ticking = false;
-        var line = window.innerHeight * 0.5;
-        // Active image = the first figure at/below the reading line (the one you're
-        // scrolling toward); once past the last marker, hold on the final image.
-        var next = markers.length - 1;
-        for (var i = 0; i < markers.length; i++) {
-          if (markers[i].getBoundingClientRect().top > line) { next = i; break; }
-        }
-        setActive(next);
-      }
-      function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-      window.addEventListener("scroll", onScroll, { passive: true });
-      window.addEventListener("resize", onScroll, { passive: true });
-      update();
-    })();
-  </script>
+    <a class="wrap cine-nx" href={`/portfolio/${next.slug}/`}>
+      <small>Next project</small>
+      <h2>{plain(next.slug, next.data.title)}</h2>
+      <span class="a" aria-hidden="true">→</span>
+    </a>
+  </main>
+  <script is:inline src="/assets/js/cine.js" defer></script>
 </BaseLayout>

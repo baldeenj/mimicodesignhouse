@@ -43,6 +43,8 @@ RBC Express serves commercial and corporate clients managing cash flow, payments
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - **30%** reduction in task-completion time
 - Higher daily engagement with reduced navigation depth
 - Full WCAG 2.1 AA certification

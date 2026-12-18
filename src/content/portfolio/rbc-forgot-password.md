@@ -62,6 +62,8 @@ The same flow, fully responsive on mobile:
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - **40%** reduction in credential-reset time
 - **30%** decrease in support tickets within three months
 - Full responsive compatibility across mobile and tablet

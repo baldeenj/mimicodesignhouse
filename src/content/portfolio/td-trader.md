@@ -45,6 +45,8 @@ This initiative modernized TD's online trading platform into a high-performance,
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - **25%** reduction in average trade-execution time
 - **30%+** increase in active-user engagement
 - Full WCAG 2.1 AA compliance

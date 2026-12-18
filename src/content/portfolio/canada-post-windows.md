@@ -38,6 +38,8 @@ As part of modernizing Canada Post's fragmented mobile ecosystem across iOS, And
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Launched a redesigned Windows app with improved cross-platform consistency
 - Higher user-satisfaction scores and app-store ratings
 - Reduced time-to-track parcels by over **30%** through simplified task flows

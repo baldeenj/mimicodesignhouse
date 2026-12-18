@@ -49,6 +49,8 @@ Led end-to-end design from discovery through delivery: stakeholder workshops wit
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Consolidated multiple FX workflows into one experience inside RBC Express
 - Reduced transaction completion time by ~**25%**
 - Boosted confidence through real-time rates and clear confirmations

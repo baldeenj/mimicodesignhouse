@@ -45,6 +45,8 @@ Canada Post modernized its fragmented mobile ecosystem into a unified app experi
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Launched a fully redesigned cross-platform app with markedly improved usability
 - Increased customer satisfaction and app-store ratings
 - Reduced time-to-track and post-office location by over **30%**

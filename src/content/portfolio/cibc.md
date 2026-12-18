@@ -45,6 +45,8 @@ The existing comparison system suffered from poor mobile responsiveness, unclear
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - **35%** reduction in account selection time
 - **20%** increase in conversion to account opening
 - Full WCAG 2.1 AA certification achieved

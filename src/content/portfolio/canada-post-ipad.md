@@ -42,6 +42,8 @@ Part of modernizing Canada Post's fragmented mobile ecosystem, this project deli
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Launched a fully redesigned tablet experience with strong platform consistency
 - Higher user-satisfaction scores and app-store ratings
 - Reduced parcel-tracking time by over **30%** through simplified task flows

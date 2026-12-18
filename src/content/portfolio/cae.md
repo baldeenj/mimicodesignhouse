@@ -37,6 +37,8 @@ Pilot scheduling involves complex documentation and unpredictable variables. Mis
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Reduced training session cancellations through proactive intervention
 - Improved simulator utilization and maximized slot efficiency
 - Enhanced coordination between account managers, training operations, and compliance teams

@@ -43,6 +43,8 @@ TD Insurance set out to modernize its web-based Auto Insurance Smart Quoter. The
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Full WCAG compliance achieved
 - Quote-completion time reduced by **35%**
 - Quote-to-application conversion up **20%**

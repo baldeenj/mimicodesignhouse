@@ -52,6 +52,8 @@ Lead UX Designer role encompassing the full engagement:
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Form-completion improved by **18%**
 - User satisfaction rose **22%** post-launch
 - Achieved AODA/WCAG 2.1 AA certification across web and mobile

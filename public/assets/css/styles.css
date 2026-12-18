@@ -1151,3 +1151,25 @@ body:has(.req-dialog[open]){overflow:hidden}
 .metric-src{margin:-14px 0 22px;padding-left:19px;font:600 12px var(--sans);letter-spacing:.04em;color:var(--faint)}
 .metric-note{margin-top:10px;font:600 13px var(--sans);color:var(--muted)}
 .port-allhd+.metric-note{margin:-6px 0 22px}
+
+/* Home: How we work (compact) */
+.how{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin:0;padding:0}
+.how-step{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:26px 22px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.how-no{font-family:var(--exp);font-weight:800;font-size:13px;color:var(--amber-text);letter-spacing:.04em}
+.how-step h3{font-family:var(--exp);font-weight:800;font-size:19px;line-height:1.08;letter-spacing:-.015em;text-transform:uppercase;color:var(--text)}
+.how-step p{color:var(--muted);font-size:15px;line-height:1.5;margin:0}
+.how-get{margin-top:auto!important;padding-top:14px;border-top:1px solid var(--line);color:var(--text)!important;font-weight:600}
+.how-get span{display:block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.how-cta{margin-top:34px}
+@media(max-width:1100px){.how{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.how{grid-template-columns:1fr}}
+
+/* Home rhythm: alternate dark and light bands (services + process are dark). */
+#services,#process{
+  --text:#FDFDFC;--muted:#B4B7BE;--faint:#9A9DA4;--surface:#232326;--bg-2:#202023;--accent-tint:#1F2530;
+  --line:rgba(253,253,252,.14);--line-2:rgba(253,253,252,.26);--amber-text:#F2A93B;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px -14px rgba(0,0,0,.5);--shadow-lg:0 2px 6px rgba(0,0,0,.35),0 34px 60px -26px rgba(0,0,0,.6);
+  color:var(--text)}
+#services.sec-angled::before,#process.sec-angled::before{background-color:#181818;background-image:var(--dots-light);background-size:26px 26px}
+#services::after,#process::after{background:var(--accent-light);opacity:.07}
+#services .sec-head h2,#process .sec-head h2{color:var(--text)}

@@ -127,43 +127,13 @@ const services = [
   },
 ];
 
-// Method stages — rendered as a scrollytelling sequence (#process).
+// How we work: five steps, each with what we do and what the client gets.
 const method = [
-  {
-    no: '01', title: 'Discovery', dur: '1–2 weeks',
-    outcome: 'A shared, evidence-grounded understanding of the problem — and what success looks like.',
-    desc: 'Understand your challenges, goals, and current state through stakeholder interviews and context analysis.',
-    artefacts: ['Stakeholder interviews', 'Current-state audit', 'Success metrics', 'Assumptions & risks'],
-    tools: ['Miro', 'Dovetail', 'Notion'],
-  },
-  {
-    no: '02', title: 'Research & Analysis', dur: '2–4 weeks',
-    outcome: 'Validated user needs and a prioritized set of opportunities worth pursuing.',
-    desc: 'Apply evidence-based research and HCI principles to uncover needs and surface real opportunities.',
-    artefacts: ['Research findings', 'Personas & journey maps', 'Service blueprints', 'Opportunity backlog'],
-    tools: ['Dovetail', 'Maze', 'Figma'],
-  },
-  {
-    no: '03', title: 'Co-Creation', dur: '3–6 weeks',
-    outcome: 'Tested, buildable designs the whole team is aligned behind.',
-    desc: 'Design with your team to balance usability, technical feasibility, and business impact.',
-    artefacts: ['Wireframes & prototypes', 'Information architecture', 'Design-system foundations', 'Co-design workshops'],
-    tools: ['Figma', 'FigJam', 'Maze'],
-  },
-  {
-    no: '04', title: 'Implementation', dur: 'Ongoing',
-    outcome: 'A shipped experience — accessible, on-brand, and true to the design intent.',
-    desc: 'Translate insight into action and coach your team through execution for sustainable success.',
-    artefacts: ['Annotated specs & handoff', 'Accessibility (WCAG) checks', 'Design QA', 'Usability test results'],
-    tools: ['Figma', 'Storybook', 'Jira'],
-  },
-  {
-    no: '05', title: 'Measure & Iterate', dur: 'Continuous',
-    outcome: 'Proof of impact and a clear, prioritized path for what comes next.',
-    desc: 'Track the outcomes that matter, learn from real usage, and feed insight back into the next cycle.',
-    artefacts: ['Success-metric dashboard', 'Post-launch analysis', 'Iteration backlog', 'Retrospective'],
-    tools: ['GA4', 'Hotjar', 'Looker'],
-  },
+  { no: '01', title: 'Discovery', desc: 'We interview your stakeholders and review the current product to agree what the problem is.', outcome: 'A shared understanding of the problem and what success looks like.' },
+  { no: '02', title: 'Research', desc: 'We talk to the people who use the product and map where they struggle.', outcome: 'Evidence-backed priorities, so you know what to fix first.' },
+  { no: '03', title: 'Design together', desc: 'We sketch, prototype and test with your team, balancing usability with what can be built.', outcome: 'Tested designs your whole team is aligned behind.' },
+  { no: '04', title: 'Delivery', desc: 'We hand off clear specs, check accessibility and coach your developers through the build.', outcome: 'A shipped product that stays true to the design.' },
+  { no: '05', title: 'Improve', desc: 'We review how the product performs once it is live and plan what comes next.', outcome: 'A clear, prioritized path for the next round.' },
 ];
 ---
 
@@ -473,82 +443,19 @@ const method = [
   <div class="wrap">
     <div class="sec-head reveal">
       <h2>How we work</h2>
-      <p class="lead">A collaborative, evidence-based method built to drive alignment and accelerate execution.</p>
+      <p class="lead">Five steps, each with something concrete for you at the end.</p>
     </div>
-    <div class="scrolly reveal">
-      <!-- sticky progress rail — stays pinned while the stages scroll past -->
-      <aside class="scrolly-viz">
-        <nav class="mrail" aria-label="Method stages">
-          <div class="mrail-line" aria-hidden="true"><span class="mrail-fill"></span></div>
-          {method.map((m, i) => (
-            <button type="button" class={`mrail-step${i === 0 ? ' active' : ''}`} data-i={i} aria-label={`Jump to stage ${m.no}: ${m.title}`}>
-              <span class="mrail-dot" aria-hidden="true"></span>
-              <span class="mrail-label"><span class="mrail-no">{m.no}</span><span class="mrail-title">{m.title}</span></span>
-            </button>
-          ))}
-        </nav>
-        <div class="mrail-note">
-          {method.map((m, i) => (
-            <p class={`mrail-outcome${i === 0 ? ' active' : ''}`} data-i={i}>
-              <span class="mrail-kick">Outcome</span>{m.outcome}
-            </p>
-          ))}
-        </div>
-      </aside>
-
-      <!-- the scrolling stages -->
-      <div class="msteps">
-        {method.map((m, i) => (
-          <article class={`mstep${i === 0 ? ' active' : ''}`} data-i={i}>
-            <div class="mstep-top">
-              <span class="mstep-no">{m.no}</span>
-              <span class="mstep-dur">{m.dur}</span>
-            </div>
-            <h3 class="mstep-title">{m.title}</h3>
-            <p class="mstep-desc">{m.desc}</p>
-            <div class="pgroup"><div class="plabel">Artefacts</div><div class="parts">{m.artefacts.map(a => <span class="part">{a}</span>)}</div></div>
-            <div class="pgroup"><div class="plabel">Tools</div><div class="parts tools">{m.tools.map(t => <span class="part">{t}</span>)}</div></div>
-          </article>
-        ))}
-      </div>
-    </div>
-    <script is:inline>
-      function initScrolly(scrolly) {
-        var steps = [].slice.call(scrolly.querySelectorAll(".mstep"));
-        var railSteps = [].slice.call(scrolly.querySelectorAll(".mrail-step"));
-        var outcomes = [].slice.call(scrolly.querySelectorAll(".mrail-outcome"));
-        var fill = scrolly.querySelector(".mrail-fill");
-        var n = steps.length, current = -1;
-        function setActive(i) {
-          if (i === current) return;
-          current = i;
-          steps.forEach(function (s, k) { s.classList.toggle("active", k === i); });
-          railSteps.forEach(function (s, k) {
-            s.classList.toggle("active", k === i);
-            s.classList.toggle("done", k < i);
-          });
-          outcomes.forEach(function (o, k) { o.classList.toggle("active", k === i); });
-          if (fill) fill.style.height = (n > 1 ? (i / (n - 1)) * 100 : 0) + "%";
-        }
-        // Clicking a rail step scrolls its stage to the viewport centre.
-        railSteps.forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var target = steps[+btn.getAttribute("data-i")];
-            if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-          });
-        });
-        if (!("IntersectionObserver" in window)) { setActive(0); return; }
-        // A thin band across the viewport centre; whichever step crosses it is active.
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) setActive(+e.target.getAttribute("data-i"));
-          });
-        }, { rootMargin: "-48% 0px -48% 0px", threshold: 0 });
-        steps.forEach(function (s) { io.observe(s); });
-        setActive(0);
-      }
-      document.querySelectorAll(".scrolly").forEach(initScrolly);
-    </script>
+    <ol class="how reveal">
+      {method.map((m) => (
+        <li class="how-step">
+          <span class="how-no">{m.no}</span>
+          <h3>{m.title}</h3>
+          <p>{m.desc}</p>
+          <p class="how-get"><span>You get</span>{m.outcome}</p>
+        </li>
+      ))}
+    </ol>
+    <a class="btn btn-primary how-cta" href="/services/">See how we can help <span class="arr">→</span></a>
   </div>
 </section>
 

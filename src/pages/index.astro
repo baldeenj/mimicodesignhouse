@@ -13,6 +13,7 @@ const articles = (await getCollection('articles'))
 
 const latestVlogs = (await getVlogs()).slice(0, 4);
 
+const caseStudyCount = (await getCollection('portfolio')).length;
 const portfolioItems = (await getCollection('portfolio'))
   .filter(p => p.data.featured);
 
@@ -218,7 +219,7 @@ const method = [
 <div class="stats sec-angled">
   <div class="stat reveal"><div class="n">25+</div><div class="l">Years combined experience in HCI &amp; UX strategy</div></div>
   <div class="stat reveal"><div class="n">100+</div><div class="l">Product &amp; delivery teams coached</div></div>
-  <div class="stat reveal"><div class="n">40%</div><div class="l">Average ROI increase across engagements</div></div>
+  <div class="stat reveal"><div class="n">{caseStudyCount}</div><div class="l">Case studies across banking, aviation and government</div></div>
 </div>
 
 <!-- DESIGN HELP (teaser; full detail lives at /services/) -->

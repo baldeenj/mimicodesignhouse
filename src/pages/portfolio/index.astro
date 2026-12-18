@@ -1,442 +1,83 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { PLAIN, summary } from '../../lib/cine';
 
-const portfolio = (await getCollection('portfolio'))
-  .sort((a, b) => a.data.client.localeCompare(b.data.client));
+const portfolio = (await getCollection('portfolio')).sort((a, b) => a.data.client.localeCompare(b.data.client));
 
-// Thumbnail: explicit imageUrl, else the first figure image in the case study body.
-function cardThumb(item: (typeof portfolio)[number]): string | null {
+// Thumbnail: explicit imageUrl, else the first image in the case study body.
+function thumb(item: (typeof portfolio)[number]): string {
   if (item.data.imageUrl) return item.data.imageUrl;
   const m = item.body.match(/<img[^>]+src="([^"]+)"/);
-  return m ? m[1] : null;
+  return m ? m[1] : '/assets/img/mdh-logo.svg';
 }
+const plain = (slug: string, fallback: string) => PLAIN[slug] ?? fallback;
 
-// Varied thumbnail aspect ratios give the scattered canvas a non-uniform
-// rhythm; they also drive the row pitch when the canvas lays itself out.
-const AR = ['ar-wide', 'ar-tall', 'ar-mid', 'ar-mid', 'ar-wide', 'ar-tall', 'ar-wide'];
-const items = portfolio.map((item, i) => ({ item, ar: AR[i % AR.length], thumb: cardThumb(item) }));
-
-// Curated trio for the sticky featured showcase at the top (aviation/data,
-// fintech, public sector — showing range). Edit slugs to re-feature.
-// Headline metric per study, curated from each case study's Outcomes.
-const featuredSlugs = ['air-canada', 'rbc-fx', 'government-of-ontario'];
-// Headline metric per case study, curated from each study's Outcomes. Shared by
-// the featured showcase and the card wall. (CAE, Milk.org and RBC Autodeposit
-// report qualitative outcomes, so they intentionally have no metric.)
-const metrics: Record<string, { value: string; label: string }> = {
-  'air-canada': { value: '40%', label: 'faster forecast reviews' },
-  'air-canada-otp': { value: '20–25%', label: 'faster delay response' },
-  'canada-post': { value: '30%+', label: 'faster tracking & locating' },
-  'canada-post-ipad': { value: '30%+', label: 'faster parcel tracking' },
-  'canada-post-windows': { value: '30%+', label: 'faster parcel tracking' },
-  'cibc': { value: '35%', label: 'faster account selection' },
-  'cibc-credit-card': { value: '32%', label: 'higher completion rate' },
-  'government-of-ontario': { value: '45%', label: 'reduction in time-to-task' },
-  'rbc-express-dashboard': { value: '30%', label: 'faster task completion' },
-  'rbc-forgot-password': { value: '40%', label: 'faster credential resets' },
-  'rbc-fx': { value: '~25%', label: 'faster transaction completion' },
-  'td': { value: '22%', label: 'higher user satisfaction' },
-  'td-auto-insurance': { value: '35%', label: 'faster quote completion' },
-  'td-trader': { value: '25%', label: 'faster trade execution' },
-};
-const featured = featuredSlugs
-  .map((s) => portfolio.find((p) => p.slug === s))
-  .filter((p): p is (typeof portfolio)[number] => Boolean(p))
-  .map((item) => ({ item, thumb: cardThumb(item), metric: metrics[item.slug] }));
-
-// Collage of case-study thumbnails for the header background (deduped, non-null).
-// Capped so the slices stay legible behind the scrim.
-const collage = [...new Set(portfolio.map(cardThumb).filter((s): s is string => Boolean(s)))].slice(0, 8);
+// Curated stories for the pinned sequence (range: aviation/data, fintech, public sector, banking, trading, mobile).
+const storySlugs = ['air-canada', 'rbc-fx', 'government-of-ontario', 'cibc-credit-card', 'td-trader', 'canada-post-ipad'];
+const stories = storySlugs.map((s) => portfolio.find((p) => p.slug === s)).filter((p): p is (typeof portfolio)[number] => Boolean(p));
+const heroImg = thumb(portfolio.find((p) => p.slug === 'air-canada') ?? portfolio[0]);
+const clients = [...new Set(portfolio.map((p) => p.data.client))];
 ---
 
 <BaseLayout
   title="Portfolio — Mimico Design House"
   description="Selected work from Mimico Design House — UX engagements across Canada's largest enterprises and public institutions."
+  bodyClass="has-cine"
 >
-  <section class="page-hd page-hd--work">
-    <div class="page-hd-collage" aria-hidden="true">
-      {collage.map((src) => <img src={src} alt="" loading="lazy" decoding="async" />)}
-    </div>
-    <div class="page-hd-scrim" aria-hidden="true"></div>
-    <div class="wrap page-hd-inner">
-      <h1>Selected Work</h1>
-      <p class="lead">Engagements across fintech, govtech, and enterprise SaaS — where the stakes are real and the margin for error is low.</p>
-    </div>
-  </section>
-
-  <div class="wrap">
-    <div class="feat-showcase">
-      {featured.map(({ item, thumb, metric }, i) => (
-        <section class="feat">
-          <a href={`/portfolio/${item.slug}/`} class="feat-media">
-            {thumb && <img src={thumb} alt="" loading="lazy" decoding="async" />}
-          </a>
-          <div class="feat-body reveal">
-            <div class="feat-kick"><span class="feat-no">{String(i + 1).padStart(2, '0')}</span> Featured</div>
-            <div class="cl">{item.data.client}</div>
-            <h2>{item.data.title}</h2>
-            <p>{item.data.description}</p>
-            {metric && (
-              <div class="feat-metric">
-                <span class="feat-metric-val">{metric.value}</span>
-                <span class="feat-metric-lab">{metric.label}</span>
-              </div>
-            )}
-            {item.data.tags.length > 0 && (
-              <div class="tags">
-                {item.data.tags.slice(0, 4).map(tag => <span class="tg">{tag}</span>)}
-              </div>
-            )}
-            <a href={`/portfolio/${item.slug}/`} class="feat-cta">View case study <span class="arr">→</span></a>
-          </div>
-        </section>
-      ))}
-    </div>
-
-    <div class="port-allhd">
-      <h2>All work</h2>
-      <span class="port-count">{portfolio.length} engagements</span>
-    </div>
-  </div>
-
-  <!--
-    Scattered work canvas. Ships as a plain responsive grid; the script upgrades
-    it in place to a pinned, drag-pannable canvas on pointer-capable widescreens.
-    Reduced motion, narrow viewports and no-JS all keep the grid.
-  -->
-  <section class="wcanvas" id="wcanvas">
-    <div class="wcanvas-rail">
-      <div class="wcanvas-stage">
-        <div class="wcanvas-view">
-          <div class="wcanvas-plane">
-            {items.map(({ item, ar, thumb }) => (
-              <a href={`/portfolio/${item.slug}/`} class="witem" data-ar={ar}>
-                <div class="witem-thumb">
-                  {thumb && <img src={thumb} alt="" loading="lazy" decoding="async" />}
-                </div>
-                <div class="witem-cap">
-                  <div class="cl">{item.data.client}</div>
-                  <h2>{item.data.title}</h2>
-                  {metrics[item.slug] && (
-                    <div class="port-metric">
-                      <span class="port-metric-val">{metrics[item.slug].value}</span>
-                      <span class="port-metric-lab">{metrics[item.slug].label}</span>
-                    </div>
-                  )}
-                  <p class="witem-desc">{item.data.description}</p>
-                  {item.data.tags.length > 0 && (
-                    <div class="tags">
-                      {item.data.tags.map(tag => <span class="tg">{tag}</span>)}
-                    </div>
-                  )}
-                </div>
-              </a>
-            ))}
-          </div>
-        </div>
-        <div class="wcanvas-hint" aria-hidden="true">
-          <span class="wcanvas-hint-ic">✥</span> Drag to explore · Click to open a case study
-        </div>
+  <link rel="stylesheet" href="/assets/css/cine.css" />
+  <main class="cine">
+    <section class="cine-hero">
+      <div class="bg" style={`background-image:url(${heroImg})`}></div><div class="vig"></div>
+      <div class="cine-box" id="cineBox" data-names={clients.join('|')} aria-hidden="true"><span>{clients[0]}</span></div>
+      <div class="wrap">
+        <div class="kick">Selected work</div>
+        <h1>Design for work that can't go wrong</h1>
       </div>
-    </div>
-  </section>
+      <span class="arr" aria-hidden="true">↓</span>
+    </section>
 
-  <script is:inline>
-    (function () {
-      "use strict";
-      var root = document.getElementById("wcanvas");
-      if (!root || !("requestAnimationFrame" in window) || !window.PointerEvent) return;
+    <section class="wrap cine-st"><p id="cineStm">We design the digital products people in banking, aviation and government rely on every day.</p></section>
 
-      var rail = root.querySelector(".wcanvas-rail");
-      var stage = root.querySelector(".wcanvas-stage");
-      var plane = root.querySelector(".wcanvas-plane");
-      var tiles = [].slice.call(plane.querySelectorAll(".witem"));
-      if (!tiles.length) return;
+    <section class="cine-pin" data-pin aria-label="Featured projects">
+      <div class="cine-stage">
+        <div class="cine-txt">
+          {stories.map((p, i) => (
+            <div class={`cine-slide${i === 0 ? ' on' : ''}`} data-slide>
+              <div class="c">{p.data.client}</div>
+              <p>{plain(p.slug, p.data.title)}</p>
+              <p class="su">{summary(p.data.description)}.</p>
+              <a class="go" href={`/portfolio/${p.slug}/`}>Read the case study →</a>
+            </div>
+          ))}
+        </div>
+        <div class="cine-pwin">
+          <div class="bar"><i></i><i></i><i></i></div>
+          {stories.map((p, i) => (
+            <div class={`cine-shot${i === 0 ? ' on' : ''}`} data-shot><img src={thumb(p)} alt="" loading={i < 2 ? 'eager' : 'lazy'} /></div>
+          ))}
+        </div>
+        <div class="cine-pfoot" data-count>01 / {String(stories.length).padStart(2, '0')}</div>
+      </div>
+    </section>
 
-      // The canvas is an enhancement: it only turns on for reduced-motion-free,
-      // reasonably wide viewports. Everything else keeps the plain grid.
-      var mReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-      var mNarrow = window.matchMedia("(max-width: 900px)");
+    <section class="wrap cine-ix" id="all-work">
+      <h2>All work</h2>
+      <div id="cineRows">
+        {portfolio.map((p) => (
+          <a class="row" href={`/portfolio/${p.slug}/`}>
+            <span class="t">{plain(p.slug, p.data.title)}</span>
+            <span class="k">{p.data.client}</span>
+            <span class="a" aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </section>
 
-      var REPEL = 250;   // px radius in which neighbours part around the cursor
-      var PUSH = 34;     // px a neighbour is pushed at point-blank range
-      var LERP = 0.12;   // smoothing per frame for pointer-driven motion
-
-      // Packing density. FILL is how much of its cell a tile occupies and
-      // ROW_PITCH how far apart rows sit as a multiple of the average tile
-      // height — between them they set how tightly the field crowds. The jitter
-      // and brick offsets break up the underlying grid; keep them well under
-      // the slack left by FILL or tiles start colliding rather than crowding.
-      var FILL = 0.86;
-      var ROW_PITCH = 1.08;
-      var PAD_X = 0.03;  // plane edge gutter, as a fraction of plane width
-      var JIT_X = 0.10, JIT_Y = 0.10, BRICK = 0.10;
-
-      var on = false, raf = 0, visible = false;
-      var stageW = 0, stageH = 0, planeW = 0, planeH = 0, travelX = 0, travelY = 0, railTop = 0;
-      var dragX = 0, dragY = 0;                 // user pan offset on top of scroll
-      var offX = 0, offY = 0;                   // current plane translation
-      var ptrX = -1e5, ptrY = -1e5, hot = null; // cursor in plane space + hovered tile
-
-      function rand(s) { var x = Math.sin(s) * 43758.5453; return x - Math.floor(x); }
-      function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
-
-      // ---- layout ---------------------------------------------------------
-      // Tiles sit on a jittered brick grid: enough structure to stay readable
-      // top-to-bottom, enough randomness to read as scattered rather than tiled.
-      function layout() {
-        stageW = stage.clientWidth;
-        stageH = stage.clientHeight;
-        var cols = stageW < 760 ? 2 : stageW < 1180 ? 3 : 4;
-        planeW = stageW * 1.22;                 // wider than the stage, so panning has somewhere to go
-        var padX = planeW * PAD_X;              // edge gutter, so jitter never has to be clamped away
-        var cellW = (planeW - padX * 2) / cols;
-        var tileW = Math.round(cellW * FILL);
-
-        // Write all widths first, then read all heights, to avoid layout thrash.
-        tiles.forEach(function (el) { el.style.width = tileW + "px"; });
-        var maxH = 0, sumH = 0;
-        tiles.forEach(function (el) {
-          el._w = tileW; el._h = el.offsetHeight;
-          sumH += el._h; if (el._h > maxH) maxH = el._h;
-        });
-
-        // Pitch off the *average* tile, not the tallest: taller tiles then tuck
-        // behind their neighbours, which is what makes the field read as
-        // scattered rather than as a grid with generous gutters.
-        var cellH = (sumH / tiles.length) * ROW_PITCH;
-        var padY = maxH / 2 + cellH * 0.14;     // room for the first/last row's jitter and bob
-        var rows = Math.ceil(tiles.length / cols);
-        planeH = padY * 2 + (rows - 1) * cellH;
-        plane.style.width = planeW + "px";
-        plane.style.height = planeH + "px";
-
-        tiles.forEach(function (el, i) {
-          var col = i % cols, row = Math.floor(i / cols);
-          var brick = (row % 2 ? BRICK : -BRICK) * cellW;  // nudge alternate rows apart
-          var cx = padX + (col + 0.5) * cellW + brick + (rand(i * 12.9 + 1.3) - 0.5) * cellW * JIT_X;
-          var cy = padY + row * cellH + (rand(i * 7.7 + 4.1) - 0.5) * cellH * JIT_Y;
-          el._x = clamp(cx - el._w / 2, 12, planeW - el._w - 12);
-          el._y = cy - el._h / 2;
-          el.style.left = el._x + "px";
-          el.style.top = el._y + "px";
-          // Earlier tiles stack on top, so where the field crowds it is a lower
-          // tile's thumbnail top that gets tucked under, never an upper tile's
-          // caption — the client, title and metric you actually pick from.
-          el.style.zIndex = String(tiles.length - i);
-          el._rot = (rand(i * 3.3 + 9.2) - 0.5) * 3.6;        // resting tilt
-          el._amp = 5 + rand(i * 5.1 + 2.2) * 9;              // idle bob height
-          el._spd = 0.34 + rand(i * 2.7 + 6.4) * 0.34;        // idle bob speed
-          el._ph = rand(i * 8.1 + 3.7) * Math.PI * 2;         // idle bob phase
-          if (el._dx === undefined) { el._dx = 0; el._dy = 0; el._sc = 1; }
-          // seed the hit box from the resting slot until the first frame paints
-          el._hx = el._x; el._hy = el._y; el._hw = el._w; el._hh = el._h;
-        });
-
-        travelX = Math.max(0, planeW - stageW);
-        travelY = Math.max(0, planeH - stageH);
-        rail.style.height = (stageH + travelY) + "px";
-        railTop = rail.getBoundingClientRect().top + (window.pageYOffset || 0);
-        dragX = clamp(dragX, -travelX / 2, travelX / 2);
-      }
-
-      // ---- frame ----------------------------------------------------------
-      function frame(ts) {
-        raf = 0;
-        var t = ts / 1000;
-        var scrolled = (window.pageYOffset || document.documentElement.scrollTop || 0) - railTop;
-        var baseY = -clamp(scrolled, 0, travelY);
-
-        // Drag rides on top of the scroll position, clamped to the plane bounds.
-        offY = clamp(baseY + dragY, -travelY, 0);
-        dragY = offY - baseY;
-        offX = clamp(-travelX / 2 + dragX, -travelX, 0);
-        plane.style.transform = "translate3d(" + offX.toFixed(1) + "px," + offY.toFixed(1) + "px,0)";
-
-        var px = ptrX - offX, py = ptrY - offY;   // cursor in plane space
-        for (var i = 0; i < tiles.length; i++) {
-          var el = tiles[i];
-          var cx = el._x + el._w / 2, cy = el._y + el._h / 2;
-          var vx = cx - px, vy = cy - py;
-          var d = Math.sqrt(vx * vx + vy * vy) || 1;
-          var tdx = 0, tdy = 0, tsc = 1;
-          if (el === hot) {
-            tsc = 1.06;                            // the tile under the cursor comes forward
-            tdy = -8;
-          } else if (d < REPEL) {
-            var f = (1 - d / REPEL) * PUSH;        // neighbours part around it
-            tdx = (vx / d) * f;
-            tdy = (vy / d) * f;
-          }
-          el._dx += (tdx - el._dx) * LERP;
-          el._dy += (tdy - el._dy) * LERP;
-          el._sc += (tsc - el._sc) * LERP;
-          var bob = Math.sin(t * el._spd + el._ph) * el._amp;
-          var sway = Math.cos(t * el._spd * 0.7 + el._ph) * el._amp * 0.35;
-          el.style.transform =
-            "translate3d(" + (el._dx + sway).toFixed(2) + "px," + (el._dy + bob).toFixed(2) + "px,0) rotate(" +
-            (el._rot + Math.sin(t * el._spd * 0.5 + el._ph) * 0.6).toFixed(2) + "deg) scale(" + el._sc.toFixed(3) + ")";
-          // Remember where this frame actually painted the tile, so hit-testing
-          // matches what the eye sees. Hit-testing the resting slot instead
-          // would let the highlight and the click land on different tiles once
-          // the field is crowded. Rotation is under 2°, so it is ignored.
-          var grow = (el._sc - 1) / 2;
-          el._hx = el._x + el._dx + sway - el._w * grow;
-          el._hy = el._y + el._dy + bob - el._h * grow;
-          el._hw = el._w * el._sc;
-          el._hh = el._h * el._sc;
-        }
-        if (visible && on) raf = requestAnimationFrame(frame);
-      }
-      function kick() { if (on && visible && !raf) raf = requestAnimationFrame(frame); }
-
-      // ---- pointer --------------------------------------------------------
-      // Front-to-back, matching the stacking order set in layout(): the earliest
-      // tile covering the point is the one actually visible under the cursor.
-      function topmostAt(px, py) {
-        for (var i = 0; i < tiles.length; i++) {
-          var el = tiles[i];
-          if (px >= el._hx && px <= el._hx + el._hw && py >= el._hy && py <= el._hy + el._hh) return el;
-        }
-        return null;
-      }
-      function setHot(el) {
-        if (hot === el) return;
-        if (hot) hot.classList.remove("is-hot");
-        hot = el;
-        if (hot) hot.classList.add("is-hot");
-      }
-
-      var DRAG_SLOP = 6;   // px of movement before a press counts as a drag
-      var dragging = false, captured = false, startX = 0, startY = 0, baseDX = 0, baseDY = 0, moved = 0;
-
-      function onMove(e) {
-        var r = stage.getBoundingClientRect();
-        ptrX = e.clientX - r.left;
-        ptrY = e.clientY - r.top;
-        if (dragging) {
-          moved = Math.max(moved, Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY));
-          // Capture only once the press has clearly become a drag. Capturing on
-          // pointerdown would retarget the click to the stage and stop a plain
-          // click from ever reaching the tile's link.
-          if (!captured && moved > DRAG_SLOP) {
-            captured = true;
-            root.classList.add("hint-off");
-            try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-          }
-          if (!captured) return;
-          dragX = clamp(baseDX + (e.clientX - startX), -travelX / 2, travelX / 2);
-          dragY = baseDY + (e.clientY - startY);
-          setHot(null);
-        } else {
-          setHot(topmostAt(ptrX - offX, ptrY - offY));
-        }
-        kick();
-      }
-      function onDown(e) {
-        if (e.button !== 0) return;
-        dragging = true; captured = false; moved = 0;
-        startX = e.clientX; startY = e.clientY;
-        baseDX = dragX; baseDY = dragY;
-        stage.classList.add("is-dragging");
-      }
-      function onUp(e) {
-        if (!dragging) return;
-        dragging = false;
-        stage.classList.remove("is-dragging");
-        if (captured) { try { stage.releasePointerCapture(e.pointerId); } catch (err) {} }
-        // A drag must not also open the case study it started on.
-        if (moved > DRAG_SLOP) stage.addEventListener("click", swallow, { capture: true, once: true });
-        captured = false;
-        onMove(e);
-      }
-      function swallow(e) { e.preventDefault(); e.stopPropagation(); }
-      function onLeave() { ptrX = ptrY = -1e5; setHot(null); kick(); }
-
-      // Keyboard tabbing: bring the focused tile to the middle of the stage,
-      // since the stage clips and the browser can't scroll it into view itself.
-      function onFocus(e) {
-        var el = e.target.closest(".witem");
-        if (!el || !on) return;
-        var wantY = clamp(-(el._y + el._h / 2 - stageH / 2), -travelY, 0);
-        dragY = 0;
-        window.scrollTo({ top: railTop - wantY, behavior: "auto" });
-        dragX = clamp(-(el._x + el._w / 2 - stageW / 2) + travelX / 2, -travelX / 2, travelX / 2);
-        kick();
-      }
-
-      // ---- enable / disable ------------------------------------------------
-      // Tiles move by transform inside a clipped stage, so the browser only
-      // starts a lazy thumbnail once it is already on screen and it visibly
-      // pops in. Warm the whole field the first time the stage comes into
-      // range instead — 17 thumbnails, fetched just before they are wanted.
-      var warmed = false;
-      function warmImages() {
-        if (warmed) return;
-        warmed = true;
-        tiles.forEach(function (el) {
-          var im = el.querySelector("img");
-          if (im && im.loading === "lazy") im.loading = "eager";
-        });
-      }
-
-      var io = "IntersectionObserver" in window
-        ? new IntersectionObserver(function (es) {
-            visible = es[0].isIntersecting;
-            if (visible) warmImages();
-            kick();
-          }, { rootMargin: "120px" })
-        : null;
-
-      function enable() {
-        if (on) return;
-        on = true;
-        root.classList.add("canvas-on");
-        layout();
-        stage.addEventListener("pointermove", onMove);
-        stage.addEventListener("pointerdown", onDown);
-        stage.addEventListener("pointerup", onUp);
-        stage.addEventListener("pointercancel", onUp);
-        stage.addEventListener("pointerleave", onLeave);
-        plane.addEventListener("focusin", onFocus);
-        visible = true;            // optimistic; the observer corrects it on first callback
-        if (io) io.observe(stage);
-        kick();
-      }
-      function disable() {
-        if (!on) return;
-        on = false;
-        root.classList.remove("canvas-on");
-        stage.removeEventListener("pointermove", onMove);
-        stage.removeEventListener("pointerdown", onDown);
-        stage.removeEventListener("pointerup", onUp);
-        stage.removeEventListener("pointercancel", onUp);
-        stage.removeEventListener("pointerleave", onLeave);
-        plane.removeEventListener("focusin", onFocus);
-        if (io) io.unobserve(stage);
-        if (raf) { cancelAnimationFrame(raf); raf = 0; }
-        setHot(null);
-        rail.style.height = plane.style.width = plane.style.height = plane.style.transform = "";
-        tiles.forEach(function (el) { el.style.cssText = ""; });
-      }
-      function sync() {
-        if (mReduce.matches || mNarrow.matches) disable(); else enable();
-      }
-
-      var resizeT = 0;
-      window.addEventListener("resize", function () {
-        clearTimeout(resizeT);
-        resizeT = setTimeout(function () { if (on) { layout(); kick(); } }, 150);
-      }, { passive: true });
-      window.addEventListener("scroll", kick, { passive: true });
-
-      (mReduce.addEventListener ? mReduce.addEventListener("change", sync) : mReduce.addListener(sync));
-      (mNarrow.addEventListener ? mNarrow.addEventListener("change", sync) : mNarrow.addListener(sync));
-      sync();
-      // Lazy thumbnails change tile heights after first paint — re-measure once settled.
-      window.addEventListener("load", function () { if (on) { layout(); kick(); } });
-      setTimeout(function () { if (on) { layout(); kick(); } }, 900);
-    })();
-  </script>
+    <section class="wrap cine-cta">
+      <h2>Have something complex that needs to be clear?</h2>
+      <a class="btn btn-amber" href="/#contact">Start a conversation <span class="arr">→</span></a>
+    </section>
+  </main>
+  <script is:inline src="/assets/js/cine.js" defer></script>
 </BaseLayout>

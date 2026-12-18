@@ -48,6 +48,8 @@ Business banking clients needed a streamlined experience that simultaneously sat
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Enabled businesses to receive payments directly with automated reconciliation
 - Increased user adoption of the Autodeposit feature
 - Reduced administrative burden and payment error rates

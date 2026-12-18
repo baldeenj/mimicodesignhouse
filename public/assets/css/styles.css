@@ -1146,3 +1146,8 @@ body:has(.req-dialog[open]){overflow:hidden}
 @media(max-width:760px){
   .ab-photo{float:none;width:auto;max-width:320px;margin:0 14px 36px 0}
 }
+
+/* Source line for reported results (portfolio, home, case studies) */
+.metric-src{margin:-14px 0 22px;padding-left:19px;font:600 12px var(--sans);letter-spacing:.04em;color:var(--faint)}
+.metric-note{margin-top:10px;font:600 13px var(--sans);color:var(--muted)}
+.port-allhd+.metric-note{margin:-6px 0 22px}

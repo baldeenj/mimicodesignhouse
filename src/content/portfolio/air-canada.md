@@ -44,6 +44,8 @@ The organization struggled to bridge the gap between powerful statistical foreca
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Reduced forecast review time by **40%** through interactive exploration
 - Increased non-technical adoption by **35%**
 - Achieved full WCAG 2.1 AA compliance

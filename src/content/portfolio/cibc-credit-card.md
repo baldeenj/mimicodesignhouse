@@ -40,6 +40,8 @@ Discovery research, journey mapping, and progressive disclosure shaped a flow of
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - **32%** increase in application-completion rate
 - **28%** reduction in form abandonment
 - Full WCAG 2.1 AA compliance

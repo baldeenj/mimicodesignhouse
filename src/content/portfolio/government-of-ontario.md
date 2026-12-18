@@ -53,6 +53,8 @@ The Ontario Ministry of Labour modernized its primary digital hub for health and
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - WCAG 2.1 AA compliance across all redesigned templates
 - 45% reduction in time-to-task
 - 30%+ increase in successful form submissions and course lookups

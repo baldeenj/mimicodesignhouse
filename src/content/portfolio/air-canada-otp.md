@@ -54,6 +54,8 @@ Three interconnected obstacles required simultaneous resolution:
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - Delivered Air Canada's **first predictive operations dashboard** with real-time network visibility
 - Reduced delay-response time by **20–25%** through proactive interventions
 - Enhanced user trust via transparent confidence indicators and contextual explanations

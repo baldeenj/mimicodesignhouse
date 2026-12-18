@@ -45,6 +45,8 @@ Milk.org needed a comprehensive redesign to modernize its digital presence and b
 
 ## Outcomes
 
+*Results reported by the project team.*
+
 - A restructured, accessible website architecture supporting the brand vision
 - Better content findability through cleaner taxonomy and simplified navigation
 - A scalable IA foundation for future growth

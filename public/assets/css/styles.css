@@ -1189,3 +1189,25 @@ body:has(.req-dialog[open]){overflow:hidden}
 .lb-cap[hidden]{display:none}
 .lb-hint{margin:6px 0 0;color:#8A8D93;font-size:12px}
 html.lb-open{overflow:hidden}
+
+/* Home hero: two columns (headline + the mark as interactive particles), tighter spacing */
+.hero{padding:56px 0 0}
+.hero-top{margin-bottom:28px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:24px;align-items:center}
+.hero-copy{container-type:inline-size}
+h1.hero-h{font-size:clamp(40px,5.2vw,84px);font-size:min(12cqw,100px)}  /* "EXECUTION." is ~7.8em wide: size to the column so it never clips */
+.hero-split{margin-top:32px;padding-bottom:0;border-bottom:none}
+.hero{padding-bottom:64px;border-bottom:1px solid rgba(253,253,252,.14)}
+.hero-art{width:min(100%,540px);aspect-ratio:100/107.78;justify-self:center}
+.hero-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:28px}.hero-art{order:-1;width:min(52%,210px);margin:0 auto}
+  h1.hero-h{font-size:min(clamp(48px,9.4vw,156px),calc(12.5vw - 6px))}
+  .hero-split{margin-top:40px}
+}
+
+/* Home hero fills the first screen: the window minus the 74px header, plus the slanted edge that the next band overlaps */
+.hero-sec{min-height:calc(100vh - 74px + var(--slant));min-height:calc(100svh - 74px + var(--slant));display:flex;align-items:center;padding-top:0;padding-bottom:var(--slant)}
+.hero-sec>.wrap{width:100%}
+.hero{padding-top:28px;padding-bottom:40px}
+@media(max-width:900px){.hero{padding-top:56px;padding-bottom:64px}}

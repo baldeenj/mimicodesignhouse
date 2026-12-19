@@ -165,6 +165,7 @@ const method = [
 </section>
 
 <script is:inline src="/assets/js/hero-fx.js" defer></script>
+<script is:inline src="/assets/js/home-scroll.js" defer></script>
 
 <!-- MARQUEE -->
 <div class="marq" aria-hidden="true">
@@ -174,6 +175,14 @@ const method = [
   </div>
 </div>
 
+<!-- STATEMENT -->
+<section class="home-stm-sec" aria-label="What we do">
+  <div class="wrap">
+    <div class="home-stm-eyebrow">What we do</div>
+    <p class="home-stm" id="homeStm">Six disciplines, one team. From first principles to a shipped, measurable outcome.</p>
+  </div>
+</section>
+
 <!-- STATS -->
 <div class="stats sec-angled">
   <div class="stat reveal"><div class="n">25+</div><div class="l">Years combined experience in HCI &amp; UX strategy</div></div>
@@ -182,7 +191,7 @@ const method = [
 </div>
 
 <!-- DESIGN HELP (teaser; full detail lives at /services/) -->
-<section id="design-help" class="dh-sec">
+<section id="design-help" class="dh-sec sec-angled">
   <div class="wrap">
     <div class="sec-head reveal">
       <h2>Design Help</h2>
@@ -213,89 +222,27 @@ const method = [
       <h2>Our expertise</h2>
       <p class="lead">Six disciplines that take the work from first principles to a shipped, measurable outcome.</p>
     </div>
-    <div class="svc-explorer reveal">
-      <div class="svc-tabs" role="tablist" aria-label="Our expertise" aria-orientation="vertical">
-        {services.map((s, i) => (
-          <button
-            type="button"
-            role="tab"
-            id={`svc-tab-${i}`}
-            class="svc-tab"
-            aria-selected={i === 0 ? 'true' : 'false'}
-            aria-controls={`svc-panel-${i}`}
-            tabindex={i === 0 ? 0 : -1}
-          >
-            <span class="svc-tab-no">{s.no}</span>
-            <span class="svc-tab-title">{s.title}</span>
-            <span class="svc-tab-arr" aria-hidden="true">→</span>
-          </button>
-        ))}
-      </div>
-      <div class="svc-panels">
-        {services.map((s, i) => (
-          <div
-            role="tabpanel"
-            id={`svc-panel-${i}`}
-            class="svc-panel"
-            aria-labelledby={`svc-tab-${i}`}
-            tabindex="0"
-            hidden={i !== 0}
-          >
-            <div class="svc-panel-no">{s.no} — Service</div>
+    <div class="svc-rail reveal" tabindex="0" aria-label="Our expertise: scroll or swipe sideways">
+      <div class="svc-track">
+        {services.map((s) => (
+          <article class="svc-card">
+            <div class="svc-card-no">{s.no}</div>
             <h3>{s.title}</h3>
-            <p class="svc-panel-sum">{s.summary}</p>
-            <div class="svc-panel-cols">
-              <div class="svc-deliv">
-                <h4>What you get</h4>
-                <ul>
-                  {s.deliverables.map((d) => <li>{d}</li>)}
-                </ul>
-              </div>
-              <div class="svc-meth">
-                <h4>Methods</h4>
-                <div class="svc-tags">
-                  {s.methods.map((m) => <span class="svc-tag">{m}</span>)}
-                </div>
-              </div>
+            <p class="svc-card-sum">{s.summary}</p>
+            <h4>What you get</h4>
+            <ul>
+              {s.deliverables.slice(0, 3).map((d) => <li>{d}</li>)}
+            </ul>
+            <div class="svc-tags">
+              {s.methods.slice(0, 4).map((m) => <span class="svc-tag">{m}</span>)}
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </div>
+    <div class="svc-prog" aria-hidden="true"><span class="svc-prog-n" data-svc-count>01 / 06</span><span class="svc-prog-bar"><i data-svc-fill></i></span></div>
   </div>
 </section>
-
-<script is:inline>
-(function () {
-  "use strict";
-  const tablist = document.querySelector(".svc-tabs");
-  if (!tablist) return;
-  const tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
-  const panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
-
-  function select(idx, focus) {
-    tabs.forEach(function (tab, i) {
-      const active = i === idx;
-      tab.setAttribute("aria-selected", active ? "true" : "false");
-      tab.tabIndex = active ? 0 : -1;
-      if (panels[i]) panels[i].hidden = !active;
-    });
-    if (focus) tabs[idx].focus();
-  }
-
-  tabs.forEach(function (tab, i) {
-    tab.addEventListener("click", function () { select(i, false); });
-    tab.addEventListener("keydown", function (e) {
-      let next = null;
-      if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (i + 1) % tabs.length;
-      else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
-      else if (e.key === "Home") next = 0;
-      else if (e.key === "End") next = tabs.length - 1;
-      if (next !== null) { e.preventDefault(); select(next, true); }
-    });
-  });
-})();
-</script>
 
 <!-- PORTFOLIO / CLIENTS -->
 <section id="work" class="clients">

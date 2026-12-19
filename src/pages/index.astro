@@ -166,6 +166,7 @@ const method = [
 
 <script is:inline src="/assets/js/hero-fx.js" defer></script>
 <script is:inline src="/assets/js/home-scroll.js" defer></script>
+<script is:inline src="/assets/js/home-media.js" defer></script>
 
 <!-- MARQUEE -->
 <div class="marq" aria-hidden="true">
@@ -402,22 +403,13 @@ const method = [
       <h2>Insights</h2>
       <p class="lead">Research, AI, and systems thinking from the studio.</p>
     </div>
-    <div class="home-grid reveal">
+    <div class="ins-list reveal" id="insList">
       {articles.map(article => (
-        <a href={`/articles/${article.slug}/`} class="ins-card">
-          <div class="ins-thumb">
-            {article.data.heroImage && (
-              <img src={article.data.heroImage} alt="" loading="lazy" decoding="async" />
-            )}
-          </div>
-          <div class="ins-body">
-            <div class="tag">{catNames.get(article.data.tag.id)}</div>
-            <h4>{article.data.title}</h4>
-            <div class="ins-card-ft">
-              <span class="dt">{fmtDate(article.data.date)}</span>
-              <span class="arr">→</span>
-            </div>
-          </div>
+        <a href={`/articles/${article.slug}/`} class="ins-row">
+          <span class="dt">{fmtDate(article.data.date)}</span>
+          <h3>{article.data.title}</h3>
+          <span class="tag">{catNames.get(article.data.tag.id)}</span>
+          <span class="arr" aria-hidden="true">→</span>
         </a>
       ))}
     </div>
@@ -432,24 +424,35 @@ const method = [
       <h2>Vlogs</h2>
       <p class="lead">Short videos on design, research, and delivery.</p>
     </div>
-    <div class="home-grid reveal">
-      {latestVlogs.map(vlog => (
-        <a
-          href={vlog.href}
-          class="vbox"
-          {...(vlog.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        >
-          <div class="vth">
-            {vlog.thumbnail && <img class="vth-img" src={vlog.thumbnail} alt="" loading="lazy" />}
-            <div class="play"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div>
-          </div>
-          <div class="vb">
-            <div class="tag">Episode {vlog.episode}</div>
-            <h4>{vlog.title}</h4>
-            <div class="vm">{fmtDate(vlog.date).toUpperCase()}</div>
-          </div>
-        </a>
-      ))}
+    <div class="vp reveal" id="vlogPlayer">
+      <div class="vp-eps">
+        {latestVlogs.map((vlog, i) => (
+          <a
+            href={vlog.href}
+            class={`vp-ep${i === 0 ? ' on' : ''}`}
+            data-video={vlog.videoId || ''}
+            data-title={vlog.title}
+            data-ep={`Episode ${vlog.episode}`}
+            data-date={fmtDate(vlog.date).toUpperCase()}
+            {...(vlog.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            <span class="vp-t">{vlog.thumbnail && <img src={vlog.thumbnail} alt="" loading="lazy" />}</span>
+            <span class="vp-x"><span class="tag">Episode {vlog.episode}</span><h4>{vlog.title}</h4><span class="vm">{fmtDate(vlog.date).toUpperCase()}</span></span>
+          </a>
+        ))}
+      </div>
+      <div class="vp-main">
+        <div class="vp-stage" id="vpStage">
+          {latestVlogs[0] && (
+            <>
+              <img class="vp-bg" src={latestVlogs[0].thumbnail} alt="" />
+              <img class="vp-fg" src={latestVlogs[0].thumbnail} alt="" />
+              <a class="vp-go" id="vpGo" href={latestVlogs[0].href} aria-label={`Play ${latestVlogs[0].title}`}><i><svg width="30" height="30" viewBox="0 0 24 24" fill="#181818" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i></a>
+            </>
+          )}
+        </div>
+        <div class="vp-now"><div class="tag" id="vpTag">Episode {latestVlogs[0]?.episode}</div><h3 id="vpTitle">{latestVlogs[0]?.title}</h3></div>
+      </div>
     </div>
     <div class="sec-more reveal"><a href="/vlogs/" class="btn btn-line">All vlogs <span class="arr">→</span></a></div>
   </div>

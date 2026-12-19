@@ -13,32 +13,39 @@ function fmtDate(d: Date): string {
   title="Design Vlog — Mimico Design House"
   description="Video episodes on UX practice, discovery, and design leadership from Mimico Design House."
 >
-  <div class="wrap">
-    <div class="page-hd">
+  <section class="ring-sec" id="ringSec">
+    <div class="wrap">
       <h1>Design Vlog</h1>
       <p class="lead">Raw conversations on discovery, design leadership, and what it actually takes to ship.</p>
     </div>
-
-    <div class="vlog-list">
-      {vlogs.map(vlog => (
-        <a
-          href={vlog.href}
-          class="vbox"
-          {...(vlog.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        >
-          <div class="vth">
-            {vlog.thumbnail && <img class="vth-img" src={vlog.thumbnail} alt="" loading="lazy" />}
-            <div class="play">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-            </div>
-          </div>
-          <div class="vb">
-            <div class="tag">Design Vlog</div>
-            <h4>{vlog.title}</h4>
-            <div class="vm">EPISODE {vlog.episode} · {fmtDate(vlog.date).toUpperCase()}</div>
-          </div>
-        </a>
-      ))}
+    <div class="ring-wrap" id="ringWrap" role="region" aria-label="Episodes carousel">
+      <div class="ring" id="ring">
+        {vlogs.map((v, i) => (
+          <a
+            href={v.href}
+            class="rc"
+            data-video={v.videoId || ''}
+            data-title={v.title}
+            data-meta={`Episode ${v.episode} · ${fmtDate(v.date).toUpperCase()}`}
+            {...(v.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            {v.thumbnail && <img src={v.thumbnail} alt="" loading={i < 6 ? 'eager' : 'lazy'} draggable="false" />}
+            <span class="rc-ep">Episode {v.episode}</span>
+            <span class="rc-pl"><svg width="24" height="24" viewBox="0 0 24 24" fill="#181818" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="rc-t">{v.title}</span>
+          </a>
+        ))}
+      </div>
     </div>
-  </div>
+    <div class="ring-info" aria-live="polite">
+      <div class="tag" id="rTag"></div>
+      <h2 id="rTitle"></h2>
+      <a class="btn btn-line ring-open" id="rOpen" href="#">Episode page <span class="arr">→</span></a>
+    </div>
+    <div class="ring-ctl">
+      <button type="button" id="rPrev" aria-label="Previous episode">←</button>
+      <button type="button" id="rNext" aria-label="Next episode">→</button>
+    </div>
+  </section>
+  <script is:inline src="/assets/js/vlogs-ring.js" defer></script>
 </BaseLayout>

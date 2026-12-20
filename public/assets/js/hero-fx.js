@@ -1,5 +1,5 @@
 /* Home hero: a dot grid and the Mimico mark drawn as particles. Dots near the cursor are
-   pushed aside and brighten; the mark's particles scatter and drift back; click for a burst.
+   pushed aside and brighten; the mark's particles scatter and drift back; click for a burst; rest the cursor and it pulses every 7 seconds until it moves again.
    Static (no animation) for touch screens and reduced motion; idles when off-screen. */
 (function () {
   var hero = document.querySelector('.hero-sec');
@@ -15,7 +15,7 @@
   hero.insertBefore(cv, hero.querySelector('.wrap'));
   var ctx = cv.getContext('2d');
   var W = 0, H = 0, dpr = 1, GAP = 26, R = 150;
-  var dots = [], parts = [], mx = -9999, my = -9999, on = false, ripples = [], visible = true, raf = 0, time = 0;
+  var dots = [], parts = [], mx = -9999, my = -9999, on = false, ripples = [], visible = true, raf = 0, time = 0, lastMove = 0, lastPulse = 0, SPEED = 9, EVERY = 7000;
 
   // soft gold glow sprite for the amber particles, drawn additively
   var GL = 20, sprite = document.createElement('canvas'); sprite.width = sprite.height = GL;
@@ -53,8 +53,19 @@
     start();
   }
 
+  // a ring that runs on until it has passed the farthest corner of the hero, so waves reach every edge
+  function pulse(x, y) {
+    var far = Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y));
+    if (ripples.length > 10) ripples.shift();
+    ripples.push({ x: x, y: y, t: 0, life: Math.ceil((far + 60) / SPEED) });
+    lastPulse = performance.now();
+  }
+
   function draw() {
     raf = 0; time += 0.016; ctx.clearRect(0, 0, W, H);
+    // cursor resting over the hero: pulse every EVERY ms; any movement or click restarts that timer
+    var now = performance.now();
+    if (on && now - lastMove >= EVERY && now - lastPulse >= EVERY) pulse(mx, my);
     ripples.forEach(function (r) {
       if (r.t === 0) parts.forEach(function (p) {
         var dx = p.x - r.x, dy = p.y - r.y, d = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - d / 340) * 22;
@@ -62,7 +73,7 @@
       });
       r.t++;
     });
-    var dotRipples = ripples.filter(function (r) { return r.t < 80; });
+    var dotRipples = ripples.filter(function (r) { return r.t < r.life; });
     ripples = dotRipples;
     var busy = on || ripples.length > 0;
 
@@ -73,8 +84,8 @@
         if (dist < R) { var k = 1 - dist / R, f = k * k * 34; fx += dx / (dist || 1) * f; fy += dy / (dist || 1) * f; glow = Math.max(glow, k); }
       }
       ripples.forEach(function (r) {
-        var dx = d.hx - r.x, dy = d.hy - r.y, dist = Math.hypot(dx, dy), w = Math.abs(dist - r.t * 9);
-        if (w < 46) { var k = (1 - w / 46) * (1 - r.t / 80); fx += dx / (dist || 1) * k * 30; fy += dy / (dist || 1) * k * 30; glow = Math.max(glow, k); }
+        var dx = d.hx - r.x, dy = d.hy - r.y, dist = Math.hypot(dx, dy), w = Math.abs(dist - r.t * SPEED);
+        if (w < 46) { var k = (1 - w / 46) * (1 - 0.8 * r.t / r.life); fx += dx / (dist || 1) * k * 30; fy += dy / (dist || 1) * k * 30; glow = Math.max(glow, k); }
       });
       d.vx += (fx - d.ox) * 0.12; d.vy += (fy - d.oy) * 0.12; d.vx *= 0.78; d.vy *= 0.78; d.ox += d.vx; d.oy += d.vy;
       d.g += (glow - d.g) * 0.15;
@@ -112,9 +123,9 @@
   function start() { if (!raf && visible) raf = requestAnimationFrame(draw); }
 
   if (live) {
-    hero.addEventListener('pointermove', function (e) { var r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; on = true; });
+    hero.addEventListener('pointermove', function (e) { var r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; on = true; lastMove = performance.now(); });
     hero.addEventListener('pointerleave', function () { on = false; });
-    hero.addEventListener('pointerdown', function (e) { var r = hero.getBoundingClientRect(); ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: 0 }); });
+    hero.addEventListener('pointerdown', function (e) { var r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; on = true; lastMove = performance.now(); pulse(mx, my); });
     new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) start(); }).observe(hero);
   }
   var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 150); });

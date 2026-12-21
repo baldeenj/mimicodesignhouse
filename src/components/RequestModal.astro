@@ -24,8 +24,8 @@ const tiers = {
     blurb: 'One per person. Written feedback or a recorded walkthrough.',
     terms: ['free-review-terms', 'privacy-policy'],
     linksLabel: 'Link to your design',
-    linksHelp: 'Figma, a live URL, Loom, a shared folder, etc. Make sure we can view it.',
-    linksRequired: true,
+    linksHelp: 'Optional. Figma, a live URL, Loom, a shared folder, etc. Make sure we can view it.',
+    linksRequired: false,
     descLabel: 'What would you like feedback on?',
   },
   hours: {
@@ -180,7 +180,20 @@ const assetTypes = [
         <span class="cf-lab" id="descLabel">Tell us about your design or project</span>
         <textarea name="description" rows="5" required maxlength="4000"></textarea>
       </label>
-      <label class="cf-field">
+      <div class="req-group" data-group="free_review" hidden>
+        <fieldset class="pick">
+          <legend class="cf-lab">Your design</legend>
+          <div class="pills">
+            <label class="pill"><input type="radio" name="design_access" value="link" required /><span>I have a link</span></label>
+            <label class="pill"><input type="radio" name="design_access" value="contact" /><span>Contact me for more details</span></label>
+          </div>
+          <label class="cf-field design-link" id="designLinkRow" hidden>
+            <input type="text" name="links" maxlength="2000" placeholder="https://" inputmode="url" autocomplete="off" disabled />
+            <span class="cf-help">Figma, a live URL, Loom, a shared folder, etc. Make sure we can view it.</span>
+          </label>
+        </fieldset>
+      </div>
+      <label class="cf-field" id="linksField">
         <span class="cf-lab"><span id="linksLabel">Links</span> <em id="linksReq">optional</em></span>
         <textarea name="links" rows="2" maxlength="2000" placeholder="https://"></textarea>
         <span class="cf-help" id="linksHelp"></span>
@@ -303,6 +316,15 @@ const assetTypes = [
 
   function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
+  function syncDesign() {
+    var pick = form.querySelector("input[name=design_access]:checked");
+    var row = document.getElementById("designLinkRow");
+    var inp = row.querySelector("input");
+    var show = !!pick && pick.value === "link" && !form.querySelector(".req-group[data-group=free_review]").hidden;
+    row.hidden = !show; inp.disabled = !show; inp.required = show;
+  }
+  form.addEventListener("change", function (e) { if (e.target.name === "design_access") syncDesign(); });
+
   function applyTier(id) {
     var t = cfg.tiers[id];
     form.tier.value = id;
@@ -321,6 +343,10 @@ const assetTypes = [
     document.getElementById("linksReq").textContent = t.linksRequired ? "required" : "optional";
     document.getElementById("linksHelp").textContent = t.linksHelp;
     form.links.required = !!t.linksRequired;
+    // The free review asks for the design in its own "Your design" section instead of the generic links box.
+    document.getElementById("linksField").hidden = id === "free_review";
+    form.querySelector("textarea[name=links]").disabled = id === "free_review";
+    syncDesign();
 
     // Terms checkbox text + the versions shown (verified server-side).
     var shown = {};

@@ -1353,3 +1353,5 @@ h1.hero-h{font-size:clamp(40px,5.2vw,84px);font-size:min(12cqw,100px)}  /* "EXEC
 .ring-ctl button{width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(253,253,252,.35);background:rgba(253,253,252,.08);color:#FDFDFC;font-size:19px;cursor:pointer}
 .ring-ctl button:hover{background:var(--amber);color:#181818;border-color:var(--amber)}
 @media(prefers-reduced-motion:reduce){.ring-on .ring{transition:none}}
+
+.design-link{margin-top:12px}.design-link[hidden]{display:none}

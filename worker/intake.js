@@ -66,10 +66,6 @@ export function normalizeEmail(email) {
   return `${local}@${domain}`;
 }
 
-function extractUrls(text) {
-  return (text.match(/https?:\/\/[^\s<>"']+/gi) || []).slice(0, 10);
-}
-
 async function verifyTurnstile(env, token, ip) {
   const body = new FormData();
   body.append("secret", env.TURNSTILE_SECRET_KEY || "");
@@ -167,7 +163,8 @@ export async function onRequestPost({ request, env, ctx }) {
   const name = str(form, "name", 120);
   const email = str(form, "email", 200);
   const company = str(form, "company", 160);
-  const links = str(form, "links", 2000);
+  let links = str(form, "links", 2000);
+  if (tier === "free_review" && form.get("design_access") === "contact") links = "Contact me for more details";
   const description = str(form, "description", 4000);
   const token = str(form, "cf-turnstile-response", 4096);
 
@@ -176,9 +173,6 @@ export async function onRequestPost({ request, env, ctx }) {
   }
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return json({ error: "Please enter a valid email address." }, 400);
-  }
-  if (tier === "free_review" && extractUrls(links).length === 0) {
-    return json({ error: "Please include a link to the design (Figma, live site, Loom, shared folder, etc.)." }, 400);
   }
   if (!token) return json({ error: "Verification challenge missing. Please try again." }, 400);
 

@@ -1,11 +1,12 @@
 /* Home hero: a dot grid and the Mimico mark drawn as particles. Dots near the cursor are
    pushed aside and brighten; the mark's particles scatter and drift back; click for a burst; rest the cursor and it pulses every 5 seconds until it moves again.
-   Static (no animation) for touch screens and reduced motion; idles when off-screen. */
+   Touch: drag a finger to push the dots, tap for a pulse. Static (no animation) for reduced motion; idles when off-screen. */
 (function () {
   var hero = document.querySelector('.hero-sec');
   var art = hero && hero.querySelector('.hero-art');
   if (!hero) return;
-  var live = matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var live = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   var AMBER = [242, 169, 59], BLUE = [126, 166, 245], WHITE = [253, 253, 252];
   var mix = function (a, b, t) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * t); }).join(',') + ')'; };
@@ -123,9 +124,19 @@
   function start() { if (!raf && visible) raf = requestAnimationFrame(draw); }
 
   if (live) {
-    hero.addEventListener('pointermove', function (e) { var r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; on = true; lastMove = performance.now(); });
-    hero.addEventListener('pointerleave', function () { on = false; });
-    hero.addEventListener('pointerdown', function (e) { var r = hero.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; on = true; lastMove = performance.now(); pulse(mx, my); });
+    var at = function (cx, cy) { var r = hero.getBoundingClientRect(); mx = cx - r.left; my = cy - r.top; on = true; lastMove = performance.now(); };
+    if (mouse) {
+      hero.addEventListener('pointermove', function (e) { at(e.clientX, e.clientY); });
+      hero.addEventListener('pointerleave', function () { on = false; });
+      hero.addEventListener('pointerdown', function (e) { at(e.clientX, e.clientY); pulse(mx, my); });
+    } else {
+      // touch: drag a finger to push the dots and particles; a tap sends a pulse. Passive listeners, so the page still scrolls.
+      var sx = 0, sy = 0, moved = false;
+      hero.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; moved = false; at(t.clientX, t.clientY); start(); }, { passive: true });
+      hero.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (Math.hypot(t.clientX - sx, t.clientY - sy) > 10) moved = true; at(t.clientX, t.clientY); }, { passive: true });
+      hero.addEventListener('touchend', function () { if (!moved) pulse(mx, my); on = false; }, { passive: true });
+      hero.addEventListener('touchcancel', function () { on = false; }, { passive: true });
+    }
     new IntersectionObserver(function (en) { visible = en[0].isIntersecting; if (visible) start(); }).observe(hero);
   }
   var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 150); });

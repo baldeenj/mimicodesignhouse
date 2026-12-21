@@ -1,5 +1,5 @@
 /* Home hero: a dot grid and the Mimico mark drawn as particles. Dots near the cursor are
-   pushed aside and brighten; the mark's particles scatter and drift back; click for a burst; rest the cursor and it pulses every 7 seconds until it moves again.
+   pushed aside and brighten; the mark's particles scatter and drift back; click for a burst; rest the cursor and it pulses every 5 seconds until it moves again.
    Static (no animation) for touch screens and reduced motion; idles when off-screen. */
 (function () {
   var hero = document.querySelector('.hero-sec');
@@ -15,7 +15,7 @@
   hero.insertBefore(cv, hero.querySelector('.wrap'));
   var ctx = cv.getContext('2d');
   var W = 0, H = 0, dpr = 1, GAP = 26, R = 150;
-  var dots = [], parts = [], mx = -9999, my = -9999, on = false, ripples = [], visible = true, raf = 0, time = 0, lastMove = 0, lastPulse = 0, SPEED = 9, EVERY = 7000;
+  var dots = [], parts = [], mx = -9999, my = -9999, on = false, ripples = [], visible = true, raf = 0, time = 0, lastMove = 0, lastPulse = 0, SPEED = 9, EVERY = 5000;
 
   // soft gold glow sprite for the amber particles, drawn additively
   var GL = 20, sprite = document.createElement('canvas'); sprite.width = sprite.height = GL;

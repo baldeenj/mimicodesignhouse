@@ -46,7 +46,7 @@
         e.classList.toggle('on', j === k);
         if (j === k) {
           var im = e.firstElementChild, d = Math.max(0, im.offsetHeight - e.clientHeight);
-          im.style.transform = 'translateY(' + (-l * d * 0.7) + 'px)';
+          im.style.transform = 'translateY(' + (-l * d) + 'px)';
         }
       });
       if (cnt) cnt.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(n).padStart(2, '0');
@@ -54,13 +54,52 @@
     };
   });
 
-  // screenshot windows pan slowly while they pass through the viewport
-  var wins = $$('.cine-win .vp img');
-  function pan() {
-    wins.forEach(function (img) {
-      var vp = img.parentElement, r = vp.getBoundingClientRect(), vh = innerHeight;
-      var p = clamp((vh - r.top) / (vh + r.height)), d = Math.max(0, img.offsetHeight - vp.clientHeight);
-      img.style.transform = 'translateY(' + (-p * d * 0.7) + 'px)';
+  // screen gallery: cards open in a full-size viewer with previous / next
+  var cards = $$('[data-view]');
+  if (cards.length && window.HTMLDialogElement) {
+    var dlg = document.createElement('dialog'), at = 0;
+    dlg.className = 'cine-zoom'; dlg.setAttribute('aria-label', 'Screen viewer');
+    dlg.innerHTML = '<div class="top"><span class="count" aria-live="polite"></span>' +
+      '<button type="button" data-prev aria-label="Previous screen">← Prev</button>' +
+      '<button type="button" data-next aria-label="Next screen">Next →</button>' +
+      '<button type="button" data-close>Close</button></div>' +
+      '<div class="stage"><img alt=""></div><p class="cap"></p>';
+    document.body.appendChild(dlg);
+    var big = $('img', dlg), stage = $('.stage', dlg);
+    var show = function (n) {
+      at = (n + cards.length) % cards.length;
+      var thumb = $('img', cards[at]);
+      dlg.classList.remove('full');
+      big.src = cards[at].href; big.alt = thumb.alt;
+      $('.cap', dlg).textContent = cards[at].getAttribute('data-caption');
+      $('.count', dlg).textContent = (at + 1) + ' / ' + cards.length;
+      stage.scrollTop = stage.scrollLeft = 0;
+    };
+    if (cards.length < 2) $('[data-prev]', dlg).hidden = $('[data-next]', dlg).hidden = true;
+    $('[data-prev]', dlg).onclick = function () { show(at - 1); };
+    $('[data-next]', dlg).onclick = function () { show(at + 1); };
+    $('[data-close]', dlg).onclick = function () { dlg.close(); };
+    // click the screen for actual pixels; click the empty space around it to close
+    big.onclick = function () { if (dlg.classList.contains('full') || big.naturalWidth > big.clientWidth) dlg.classList.toggle('full'); };
+    stage.onclick = function (e) { if (e.target === stage) dlg.close(); };
+    dlg.addEventListener('keydown', function (e) {
+      if (cards.length > 1 && !dlg.classList.contains('full') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) show(at + (e.key === 'ArrowLeft' ? -1 : 1));
+    });
+    cards.forEach(function (card, n) {
+      card.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault(); dlg.showModal(); show(n);
+      });
+    });
+  }
+
+  // approach timeline: the line fills and numbers light up as you read down
+  var lines = $$('[data-timeline]');
+  function lineTick() {
+    lines.forEach(function (tl) {
+      var mark = innerHeight * 0.7, r = tl.getBoundingClientRect();
+      tl.style.setProperty('--fill', (reduce ? 1 : clamp((mark - r.top) / r.height)) * 100 + '%');
+      $$('li', tl).forEach(function (li) { li.classList.toggle('on', reduce || li.getBoundingClientRect().top < mark); });
     });
   }
 
@@ -73,7 +112,7 @@
     prog.style.width = (clamp(-r.top / t) * 100) + '%';
   }
 
-  function tick() { stmTick(); pins.forEach(function (f) { f(); }); if (!reduce) pan(); progTick(); }
+  function tick() { stmTick(); pins.forEach(function (f) { f(); }); progTick(); lineTick(); }
   addEventListener('scroll', tick, { passive: true });
   addEventListener('resize', tick);
   addEventListener('load', tick);

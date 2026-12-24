@@ -23,9 +23,12 @@ const tools = find(/^tools/);
 const heroImg = secs.flatMap((x) => x.figs).flatMap((f) => f.imgs)[0]?.src ?? '';
 const firstSentence = (overview?.paras[0] ?? item.data.description).split(/(?<=\.)\s/)[0];
 const toolList = (tools?.paras[0] ?? '').split('·').map((t) => t.trim()).filter(Boolean);
-// A section is "pinned" (one idea at a time) when it has 2+ bullets or 2+ paragraphs.
+// A section becomes a numbered list (cards, or a timeline for the approach) when it has 2+ bullets or 2+ paragraphs.
 const itemsOf = (x: (typeof secs)[number]) => (x.bullets.length >= 2 ? x.bullets : x.paras.length >= 2 ? x.paras : []);
-const figLabel = (f: Fig) => f.imgs[0]?.alt ?? '';
+// All screenshots are collected into one gallery: desktop screens as wide cards, multi-image (phone/tablet) sets as tall ones.
+const figs: Fig[] = secs.flatMap((x) => x.figs);
+const screens = figs.filter((f) => f.imgs.length === 1).map((f) => ({ ...f.imgs[0], caption: f.caption || f.imgs[0].alt }));
+const devices = figs.filter((f) => f.imgs.length > 1).flatMap((f) => f.imgs.map((im) => ({ ...im, caption: im.alt })));
 const rest = secs.filter((x) => x !== tools && x !== outcomes);
 ---
 
@@ -57,27 +60,26 @@ const rest = secs.filter((x) => x !== tools && x !== outcomes);
 
     {rest.map((x) => {
       const items = x === overview ? [] : itemsOf(x);
-      const pinned = items.length >= 2;
+      const listed = items.length >= 2;
       return (
         <>
-          {pinned ? (
-            <section class="cine-pin" data-pin aria-label={x.title}>
-              <div class="cine-stage" style="grid-template-columns:.8fr 1.3fr">
-                <div>
-                  <div class="lab">{x.title.replace(/^our /i, 'Our ')}</div>
-                  <h2>{/challenge/i.test(x.key) ? 'What stood in the way' : /approach/i.test(x.key) ? 'How we worked' : x.title}</h2>
-                  <div class="cnt" data-count>01 / {String(items.length).padStart(2, '0')}</div>
-                  <div class="trk"><i data-fill></i></div>
-                </div>
-                <div class="cine-txt">
+          {listed ? (
+            <section class="wrap cine-list" aria-label={x.title}>
+              <div class="lab">{x.title.replace(/^our /i, 'Our ')}</div>
+              <h2>{/challenge/i.test(x.key) ? 'What stood in the way' : /approach/i.test(x.key) ? 'How we worked' : x.title}</h2>
+              {/approach/i.test(x.key) ? (
+                <ol class="cine-tl" data-timeline>
                   {items.map((t, i) => (
-                    <div class={`cine-slide${i === 0 ? ' on' : ''}`} data-slide>
-                      <b>{String(i + 1).padStart(2, '0')}</b>
-                      <p class={t.length > 70 ? 'long' : ''} set:html={inline(t)} />
-                    </div>
+                    <li><span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><div set:html={inline(t)} /></li>
                   ))}
-                </div>
-              </div>
+                </ol>
+              ) : (
+                <ol class="cine-grid">
+                  {items.map((t, i) => (
+                    <li><span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><div set:html={inline(t)} /></li>
+                  ))}
+                </ol>
+              )}
             </section>
           ) : x === overview ? null : (
             <section class="wrap cine-sec">
@@ -86,21 +88,36 @@ const rest = secs.filter((x) => x !== tools && x !== outcomes);
               {x.bullets.map((t) => <p set:html={inline(t)} />)}
             </section>
           )}
-          {x.figs.map((f) => (
-            <section class="wrap cine-fig">
-              {f.imgs.length === 1 ? (
-                <div class="cine-win"><div class="bar"><i></i><i></i><i></i></div><div class="vp"><img src={f.imgs[0].src} alt={f.imgs[0].alt} loading="lazy" /></div></div>
-              ) : (
-                <div class={`cine-phones n${Math.min(f.imgs.length, 4)}`}>
-                  {f.imgs.map((im) => <img src={im.src} alt={im.alt} loading="lazy" />)}
-                </div>
-              )}
-              {f.caption && <p class="cine-cap">{f.caption}</p>}
-            </section>
-          ))}
         </>
       );
     })}
+
+    {(screens.length > 0 || devices.length > 0) && (
+      <section class="wrap cine-gal" aria-labelledby="screensTitle">
+        <h2 id="screensTitle">Explore the screens</h2>
+        <p class="hint">Select any screen to see it full size.</p>
+        {screens.length > 0 && (
+          <div class={`cine-cards${screens.length === 1 ? ' one' : ''}`}>
+            {screens.map((im) => (
+              <a class="cine-card" href={im.src} data-view data-caption={im.caption}>
+                <span class="shot"><img src={im.src} alt={im.alt} loading="lazy" /></span>
+                <span class="txt">{im.caption}</span>
+              </a>
+            ))}
+          </div>
+        )}
+        {devices.length > 0 && (
+          <div class="cine-cards tall">
+            {devices.map((im) => (
+              <a class="cine-card" href={im.src} data-view data-caption={im.caption}>
+                <span class="shot"><img src={im.src} alt={im.alt} loading="lazy" /></span>
+                <span class="txt">{im.caption}</span>
+              </a>
+            ))}
+          </div>
+        )}
+      </section>
+    )}
 
     {outcomes && (
       <section class="wrap cine-out">

@@ -15,7 +15,7 @@ featured: true
 Modernization of TD Insurance's online quoter tool serving thousands of travelers. The redesign aimed to enhance conversion rates, reduce customer confusion, and achieve regulatory accessibility compliance — without sacrificing the clarity and trust that high-stakes insurance decisions require.
 
 <figure>
-  <img src="/uploads/td-1.png" alt="Redesigned TD travel-insurance quoter — the opening step of the quote flow." />
+  <img src="/uploads/td-1-crop.png" alt="Redesigned TD travel-insurance quoter — the opening step of the quote flow." />
   <figcaption>The redesigned travel-insurance quoter — a clear, guided first step.</figcaption>
 </figure>
 
@@ -24,7 +24,7 @@ Modernization of TD Insurance's online quoter tool serving thousands of traveler
 The legacy interface was cluttered and text-heavy. Users abandoned mid-quote due to unclear steps, jargon, and inconsistent error handling. The experience failed people at the exact moment they needed the most clarity.
 
 <figure>
-  <img src="/uploads/td-2.png" alt="Plain-language quoter step replacing insurance jargon." />
+  <img src="/uploads/td-2-crop.png" alt="Plain-language quoter step replacing insurance jargon." />
   <figcaption>Plain-language steps replace jargon — reducing the mid-quote abandonment that plagued the legacy tool.</figcaption>
 </figure>
 
@@ -46,7 +46,7 @@ Lead UX Designer role encompassing the full engagement:
 </figure>
 
 <figure>
-  <img src="/uploads/td-4.png" alt="Responsive travel-insurance quoter on a narrower viewport." />
+  <img src="/uploads/td-4-crop.png" alt="Responsive travel-insurance quoter on a narrower viewport." />
   <figcaption>Fully responsive across web and mobile, certified to AODA / WCAG 2.1 AA.</figcaption>
 </figure>
 
